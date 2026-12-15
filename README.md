@@ -30,7 +30,7 @@ Don't open `dist/index.html` via `file://` — ES modules and board sprite loadi
 
 - Load a PGN via **Open PGN** (file picker), drag-and-drop, **Paste**, or try the bundled **Sample**.
 - PGN comments become coach notes. NAGs `!`, `?`, `!!`, `??`, `!?`, `?!` become badges; other NAG codes are ignored.
-- Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines ("Okay, bishop takes f3. Keep following the thread." -> "Quick note").
+- Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines (for example "Okay, bishop takes f3. Keep following the thread."), shown as a "Quick note".
 - Mainline only; variations are ignored. Multi-game PGNs load the first game (with a notice).
 - Custom start positions via `[SetUp "1"]` / `[FEN "..."]` are supported, including Black to move.
 - Valid NAG-after-comment order (`{ comment } $n`) is normalized before parsing.
