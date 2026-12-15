@@ -84,6 +84,28 @@ test('skips a broken later game when the first game is valid', () => {
   assert.equal(games[0].plies.length, 1)
 })
 
+test('a syntax error in a later game does not block a valid first game', () => {
+  const games = buildGames('[Event "Good"]\n[White "A"]\n[Black "B"]\n\n1. e4 e5 *\n\n[Event "Bad"]\n[White "C"]\n[Black "D"]\n\n1. d4 {unterminated')
+  assert.equal(games.length, 1)
+  assert.equal(games[0].headers.Event, 'Good')
+  assert.equal(games[0].plies.length, 2)
+})
+
+test('loads a later playable game when the first game has a bad FEN', () => {
+  const games = buildGames('[Event "Bad FEN"]\n[SetUp "1"]\n[FEN "not a fen"]\n\n1. e4 *\n\n[Event "Good"]\n[White "A"]\n[Black "B"]\n\n1. d4 d5 *')
+  assert.equal(games.length, 1)
+  assert.equal(games[0].headers.Event, 'Good')
+  assert.equal(games[0].plies.length, 2)
+})
+
+test('still throws when no game in a multi-game PGN is playable', () => {
+  assert.throws(() => buildGames('[Event "Bad"]\n[SetUp "1"]\n[FEN "not a fen"]\n\n1. e4 *'), /Invalid FEN in PGN header\./)
+  let malformed
+  try { buildGames('[Event "Bad"]\n\n1. e4 {unterminated') } catch (error) { malformed = error }
+  assert.ok(malformed)
+  assert.match(formatPgnError(malformed), /line \d+, column \d+/i)
+})
+
 test('multi-game PGN returns every game; later game has no variations', () => {
   const games = buildGames(ANNOTATED)
   assert.equal(games.length, 2)

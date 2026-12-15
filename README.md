@@ -34,7 +34,7 @@ Don't open `dist/index.html` via `file://` — ES modules and board sprite loadi
 - Mainline only; variations are ignored. Multi-game PGNs load the first game (with a notice).
 - Custom start positions via `[SetUp "1"]` / `[FEN "..."]` are supported, including Black to move.
 - Valid NAG-after-comment order (`{ comment } $n`) is normalized before parsing.
-- Malformed or illegal PGNs show a readable error and leave the current game untouched.
+- A malformed PGN shows a readable error and leaves the current game untouched. An illegal move mid-game loads the moves before it and shows a warning banner.
 
 ### Keyboard shortcuts
 

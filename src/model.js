@@ -100,22 +100,75 @@ function buildGame(parsed, index) {
   }
 }
 
-export function buildGames(pgn) {
-  const parsed = parseGames(normalizePgn(pgn))
-  const playable = (Array.isArray(parsed) ? parsed : []).filter(
-    (game) => Array.isArray(game?.moves) && game.moves.length > 0,
-  )
-  if (playable.length === 0) throw new Error('No moves found in PGN.')
-
-  const built = []
-  for (const game of playable) {
-    try {
-      built.push(buildGame(game, built.length))
-    } catch (error) {
-      if (built.length === 0) throw error
-      // Only the first playable game is shown; skip a malformed later game.
+// Split a multi-game file at tag blocks that begin after movetext. Only used when
+// whole-file parsing fails, so one malformed later game cannot block a valid one.
+function splitGameChunks(text) {
+  const chunks = []
+  let current = []
+  let sawMovetext = false
+  let braceDepth = 0
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim()
+    const startsTag = trimmed.startsWith('[') && braceDepth === 0
+    if (startsTag && sawMovetext) {
+      chunks.push(current.join('\n'))
+      current = []
+      sawMovetext = false
+    }
+    current.push(line)
+    if (!startsTag && trimmed !== '' && braceDepth === 0) sawMovetext = true
+    for (const char of line) {
+      if (char === '{') braceDepth += 1
+      else if (char === '}' && braceDepth > 0) braceDepth -= 1
     }
   }
+  if (current.length > 0) chunks.push(current.join('\n'))
+  return chunks.map((chunk) => chunk.trim()).filter(Boolean)
+}
+
+function addBuiltGame(game, built) {
+  if (!Array.isArray(game?.moves) || game.moves.length === 0) return null
+  try {
+    built.push(buildGame(game, built.length))
+    return null
+  } catch (error) {
+    return error
+  }
+}
+
+export function buildGames(pgn) {
+  const normalized = normalizePgn(pgn)
+  let parsed
+  try {
+    parsed = parseGames(normalized)
+  } catch (error) {
+    const built = []
+    let lastError = error
+    for (const chunk of splitGameChunks(normalized)) {
+      try {
+        for (const game of parseGames(chunk)) {
+          const buildError = addBuiltGame(game, built)
+          if (buildError) lastError = buildError
+        }
+      } catch (chunkError) {
+        lastError = chunkError
+      }
+    }
+    if (built.length > 0) return built
+    throw lastError
+  }
+
+  const games = Array.isArray(parsed) ? parsed : []
+  const hasMoves = games.some((game) => Array.isArray(game?.moves) && game.moves.length > 0)
+  if (!hasMoves) throw new Error('No moves found in PGN.')
+
+  const built = []
+  let firstError = null
+  for (const game of games) {
+    const buildError = addBuiltGame(game, built)
+    if (buildError && !firstError) firstError = buildError
+  }
+  if (built.length === 0) throw firstError ?? new Error('No moves found in PGN.')
   return built
 }
 
