@@ -256,8 +256,8 @@ function setBubble({ label, badge, text, noteKind, mood, moodTone }) {
     ui.moveBadge.hidden = false
     ui.moveBadge.className = `badge badge--${badge.tone}`
     ui.moveBadge.textContent = badge.symbol
-    ui.moveBadge.title = badge.label
-    ui.moveBadge.setAttribute('aria-label', badge.label)
+    ui.moveBadge.title = `Annotator mark: ${badge.label}`
+    ui.moveBadge.setAttribute('aria-label', `${badge.label} (annotator mark)`)
   } else {
     ui.moveBadge.hidden = true
     ui.moveBadge.className = 'badge'
@@ -308,7 +308,7 @@ function render() {
       label: `${ply.moveNumber}${ply.color === 'w' ? '.' : '…'} ${ply.san}`,
       badge: ply.badge,
       text: narration.text,
-      noteKind: narration.source === 'pgn' ? 'Coach note' : 'Quick note',
+      noteKind: narration.source === 'pgn' ? 'PGN annotation' : 'Quick note',
       mood: MOODS[moodTone] ?? MOODS.quiet,
       moodTone,
     })

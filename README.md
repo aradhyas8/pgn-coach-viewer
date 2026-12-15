@@ -29,7 +29,7 @@ Don't open `dist/index.html` via `file://` — ES modules and board sprite loadi
 ## Using the app
 
 - Load a PGN via **Open PGN** (file picker), drag-and-drop, **Paste**, or try the bundled **Sample**.
-- PGN comments become coach notes. NAGs `!`, `?`, `!!`, `??`, `!?`, `?!` become badges; other NAG codes are ignored.
+- PGN comments are shown and spoken as written, labelled **PGN annotation** — they are the annotator's notes, not engine-verified truth. NAGs `!`, `?`, `!!`, `??`, `!?`, `?!` become annotator-mark badges; other NAG codes are ignored.
 - Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines ("Okay, you played bishop takes f3. Keep following the thread." / "Okay, your opponent played knight to f3. Hmm."), shown as a "Quick note".
 - **Your seat:** click **You: White** in the header to choose White, Black, or **Auto (username)**. Auto matches the username (case-insensitive, leading `@` ignored) against the PGN `White`/`Black` headers. An empty or unmatched username falls back to White and explains why in settings.
 - **Personal coaching:** each move gets a "Your move" / "Opponent move" pill, and unannotated moves are spoken as "you played…" or "your opponent played…" based on your seat. Annotated PGN comments are still read verbatim. Side, username and voice choice are saved only in this browser's local storage.
@@ -82,4 +82,4 @@ Full notices: [public/THIRD_PARTY_NOTICES.md](public/THIRD_PARTY_NOTICES.md) (co
 
 - [Design spec](docs/superpowers/specs/2026-12-15-pgn-coach-viewer-design.md)
 - [Implementation plan](docs/superpowers/plans/2026-12-15-pgn-coach-viewer.md)
-- Research notes: [tech spike](docs/research/tech-spike.md), [UI direction](docs/research/ui-direction.md), [existing open-source tools](docs/research/existing-open-source-tools.md)
+- Research notes: [tech spike](docs/research/tech-spike.md), [UI direction](docs/research/ui-direction.md), [existing open-source tools](docs/research/existing-open-source-tools.md), [GM/coach-perspective review](docs/research/gm-coach-feedback.md)
