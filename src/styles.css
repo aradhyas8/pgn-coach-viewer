@@ -1136,6 +1136,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .settings-hint[data-state="warn"] { color: #8A3B12; }
 .settings-hint[data-state="ok"] { color: #1F473A; }
 
+.forget-btn { margin-right: auto; border-color: #E8B4AC; color: #7A271A; }
+.forget-btn:hover { background: #FBEDEA; }
+
 .journal-select { width: 100%; }
 .journal-field { margin-top: 10px; }
 .journal-textarea { min-height: 84px; }

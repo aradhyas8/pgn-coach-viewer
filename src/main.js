@@ -92,6 +92,7 @@ const ui = {
   voiceSelect: $('voice-select'),
   voiceTestBtn: $('voice-test-btn'),
   voiceHint: $('voice-hint'),
+  forgetPgnBtn: $('forget-pgn-btn'),
   settingsDone: $('settings-done'),
   pgnFileInput: $('pgn-file-input'),
   banner: $('banner'),
@@ -119,6 +120,7 @@ const MOODS = {
 
 const STORAGE_KEY = 'pgnCoach.settings.v1'
 const JOURNAL_KEY = 'pgnCoach.journal.v1'
+const SAVED_GAME_KEY = 'pgnCoach.savedGame.v1'
 const SUMMARY_MARKS = [
   { tone: 'blunder', symbol: '??', label: 'Blunder' },
   { tone: 'mistake', symbol: '?', label: 'Mistake' },
@@ -149,6 +151,8 @@ const state = {
   variation: null,
   journal: [],
   journalDraft: null,
+  pgnText: '',
+  saveEnabled: true,
 }
 
 const board = createBoard(ui.board, START_FEN)
@@ -198,6 +202,40 @@ function saveJournal() {
   } catch {
     // Ignore storage failures.
   }
+}
+
+function readSavedGame() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED_GAME_KEY) || 'null')
+    if (saved && typeof saved.pgn === 'string' && saved.pgn.trim()) return saved
+  } catch {
+    // Corrupt saved data falls through to null.
+  }
+  return null
+}
+
+function clearSavedGame() {
+  try {
+    localStorage.removeItem(SAVED_GAME_KEY)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function persistSavedGame() {
+  if (!state.saveEnabled || !state.pgnText) return
+  try {
+    localStorage.setItem(SAVED_GAME_KEY, JSON.stringify({ pgn: state.pgnText, current: state.current }))
+  } catch {
+    // Storage can be full or blocked; the current session still works.
+  }
+}
+
+function restoreSavedGame() {
+  const saved = readSavedGame()
+  if (!saved) return
+  const restored = loadPgn(saved.pgn, { restored: true, restoreCurrent: saved.current })
+  if (!restored) clearSavedGame()
 }
 
 function refreshIdentity() {
@@ -705,6 +743,7 @@ function render() {
   updateMoveList()
   syncTransport()
   renderSummary()
+  persistSavedGame()
 }
 
 function makeMoveButton(ply, index) {
@@ -1132,7 +1171,7 @@ function showPasteError(message) {
   ui.pasteError.hidden = false
 }
 
-function loadPgn(text, { paste = false } = {}) {
+function loadPgn(text, { paste = false, restored = false, restoreCurrent = null } = {}) {
   try {
     const games = buildGames(text)
     const game = games[0]
@@ -1149,6 +1188,11 @@ function loadPgn(text, { paste = false } = {}) {
     state.variation = null
     state.grades = new Map()
     state.journalDraft = null
+    state.pgnText = text
+    state.saveEnabled = true
+    if (Number.isInteger(restoreCurrent) && restoreCurrent >= 0) {
+      state.current = Math.min(restoreCurrent, game.plies.length - 1)
+    }
     refreshIdentity()
     refreshQueue()
 
@@ -1176,6 +1220,7 @@ function loadPgn(text, { paste = false } = {}) {
     if (paste) clearPasteError()
     return true
   } catch (error) {
+    if (restored) return false
     const message = formatPgnError(error)
     if (paste) showPasteError(message)
     else showBanner(message, 'error')
@@ -1240,12 +1285,19 @@ function openSettingsDialog() {
   pauseAutoplay()
   syncIdentityUI()
   populateVoiceOptions()
+  ui.forgetPgnBtn.hidden = !readSavedGame()
   if (!ui.settingsDialog.open) ui.settingsDialog.showModal()
   ui.identityUsername.focus()
 }
 
 function closeSettingsDialog() {
   if (ui.settingsDialog.open) ui.settingsDialog.close()
+}
+
+function forgetSavedPgn() {
+  state.saveEnabled = false
+  clearSavedGame()
+  ui.forgetPgnBtn.hidden = true
 }
 
 /* ---------- Blunder journal ---------- */
@@ -1490,6 +1542,7 @@ ui.flipBtn.addEventListener('click', flipBoard)
 
 ui.settingsBtn.addEventListener('click', openSettingsDialog)
 ui.settingsDone.addEventListener('click', closeSettingsDialog)
+ui.forgetPgnBtn.addEventListener('click', forgetSavedPgn)
 ui.settingsDialog.addEventListener('click', (event) => {
   if (event.target === ui.settingsDialog) closeSettingsDialog()
 })
@@ -1689,3 +1742,4 @@ syncVoiceAvailability()
 refreshQueue()
 renderMoves()
 render()
+restoreSavedGame()

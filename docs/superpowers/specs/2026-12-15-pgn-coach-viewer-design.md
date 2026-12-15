@@ -134,6 +134,7 @@ Exports `COACHES`, `speakSan(san)`, `buildNarration(ply, coach)`, `resolveVoice(
 - **Game summary:** counts annotator marks (`?? ? ?! !!`) for the resolved user side vs opponent; disclaimer "Based on PGN annotator marks — not engine analysis." Updates on load and identity switch.
 - **Blunder journal (`src/journal.js`, localStorage `pgnCoach.journal.v1`):** `Save to journal` / `Edit journal entry` per mainline ply opens a dialog with error tag, better idea and rule; entry stores FEN before, annotator note, move, side. Journal manager lists due entries (spaced 1/3/7/14/30 days; Got it advances stage, Missed it resets to +1 day) and all entries with Delete, plus Markdown export (`chess-blunder-journal.md`). `tests/journal.test.js` covers scheduling/export.
 - **Preferences:** `pgnCoach.settings.v1` now also persists `challenge` and `soundOn`; muting survives reloads. Defaults remain challenge off, sound on for new users.
+- **Saved game:** `pgnCoach.savedGame.v1` stores `{ pgn, current }` on every render after a successful load; boot restores the last PGN at its saved move (silently falling back to the empty state if corrupt). Loading another PGN replaces it. Coach settings → Forget saved PGN removes the stored copy and disables re-saving for the current game until another PGN is loaded.
 
 ## What is left to the builder
 

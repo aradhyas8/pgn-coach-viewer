@@ -2,7 +2,7 @@
 
 A tiny static tool that plays an annotated PGN like a Game Review: a board, a clickable move list, and a coach who explains each move in a speech bubble and out loud.
 
-PGNs are loaded and read in your browser only — nothing is uploaded or stored, and there are no accounts or API keys. Hosted as a static site on GitHub Pages.
+PGNs are read in your browser only — nothing is uploaded, and there are no accounts or API keys. The last game you load (and the move you were on) is saved in this browser's local storage so you can pick it up when you return; use **Coach settings → Forget saved PGN** to remove it. Hosted as a static site on GitHub Pages.
 
 ## Live site
 
@@ -29,6 +29,7 @@ Don't open `dist/index.html` via `file://` — ES modules and board sprite loadi
 ## Using the app
 
 - Load a PGN via **Open PGN** (file picker), drag-and-drop, **Paste**, or try the bundled **Sample**.
+- **Saved game:** the last loaded PGN and your current move are stored in `localStorage` (`pgnCoach.savedGame.v1`) and restored on your next visit. Loading another game replaces it; **Coach settings → Forget saved PGN** removes the saved copy (the currently open game stays on screen until you reload or load another).
 - PGN comments are shown and spoken as written, labelled **PGN annotation** — they are the annotator's notes, not engine-verified truth. NAGs `!`, `?`, `!!`, `??`, `!?`, `?!` become annotator-mark badges; other NAG codes are ignored.
 - Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines ("Okay, you played bishop takes f3. Keep following the thread." / "Okay, your opponent played knight to f3. Hmm."), shown as a "Quick note".
 - **Your seat:** click **You: White** in the header to choose White, Black, or **Auto (username)**. Auto matches the username (case-insensitive, leading `@` ignored) against the PGN `White`/`Black` headers. An empty or unmatched username falls back to White and explains why in settings.
