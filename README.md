@@ -2,6 +2,8 @@
 
 A tiny static tool that plays an annotated PGN like a Game Review: a board, a clickable move list, and a coach who explains each move in a speech bubble and out loud.
 
+**Night Studio design:** dark ink-navy broadcast desk, brass/gold controls, sage-and-ivory board, bespoke illustrated SVG coach portraits (Mara, Bruno, Ilya) with coach-tinted accents, and CSS/WAAPI motion that respects `prefers-reduced-motion`.
+
 PGNs are read in your browser only — nothing is uploaded, and there are no accounts or API keys. The last game you load (and the move you were on) is saved in this browser's local storage so you can pick it up when you return; use **Coach settings → Forget saved PGN** to remove it. Hosted as a static site on GitHub Pages.
 
 ## Live site

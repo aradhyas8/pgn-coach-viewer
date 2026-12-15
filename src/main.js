@@ -106,6 +106,21 @@ const ui = {
   dropOverlay: $('drop-overlay'),
 }
 
+// Studio accent lighting per coach. `rgb` feeds CSS rgba(var(--coach-rgb), a) glows.
+const COACH_THEMES = {
+  mara: { accent: '#5EEAD4', rgb: '94, 234, 212' },
+  bruno: { accent: '#FFA45C', rgb: '255, 164, 92' },
+  ilya: { accent: '#A5B4FC', rgb: '165, 180, 252' },
+}
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+const runningPulses = new WeakMap()
+
+function pulse(el, keyframes, options = {}) {
+  if (!el || reducedMotion?.matches || typeof el.animate !== 'function') return
+  runningPulses.get(el)?.cancel()
+  runningPulses.set(el, el.animate(keyframes, { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)', ...options }))
+}
+
 const SIDE_NAME = { w: 'White', b: 'Black' }
 const MOODS = {
   brilliant: 'Delighted',
@@ -313,7 +328,11 @@ function populateVoiceOptions(voices = window.speechSynthesis?.getVoices?.() ?? 
 
 function syncCoachUI() {
   const { coach } = state
-  ui.coachCard.style.setProperty('--coach-accent', coach.accent)
+  const theme = COACH_THEMES[coach.id] ?? { accent: coach.accent, rgb: '94, 234, 212' }
+  ui.coachCard.style.setProperty('--coach-accent', theme.accent)
+  ui.coachCard.dataset.coach = coach.id
+  document.documentElement.style.setProperty('--coach-accent', theme.accent)
+  document.documentElement.style.setProperty('--coach-rgb', theme.rgb)
   ui.coachName.textContent = coach.name
   ui.coachTitle.textContent = coach.title
   ui.coachSelect.value = coach.id
@@ -573,6 +592,9 @@ function currentNarration() {
 }
 
 function setBubble({ label, badge, text, noteKind, mood, moodTone }) {
+  const textChanged = ui.speechBubble.textContent !== text
+  const labelChanged = ui.moveLabel.textContent !== label
+  ui.coachCard.dataset.mood = moodTone
   ui.moveLabel.textContent = label
   if (badge) {
     ui.moveBadge.hidden = false
@@ -591,6 +613,18 @@ function setBubble({ label, badge, text, noteKind, mood, moodTone }) {
   ui.noteKind.textContent = noteKind
   ui.coachMood.textContent = mood
   ui.coachMood.dataset.tone = moodTone
+  if (textChanged) {
+    pulse(ui.speechBubble, [
+      { opacity: 0, transform: 'translateY(7px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 240 })
+  }
+  if (labelChanged) {
+    pulse(ui.moveLabel, [
+      { opacity: 0, transform: 'translateY(-5px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 200 })
+  }
 }
 
 function renderVariationPanel() {

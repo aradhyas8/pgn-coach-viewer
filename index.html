@@ -4,44 +4,71 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="A lightweight Game Review-style viewer for annotated PGN files with a speaking coach." />
-    <meta name="theme-color" content="#F7F3EC" />
+    <meta name="theme-color" content="#090D17" />
+    <meta name="color-scheme" content="dark" />
     <title>Coach's Desk — PGN Game Review</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323483E'/%3E%3Cpath d='M20 46h24v6H20zM23 40c1-9 7-13 7-19l-4 2-2-4 9-6 2 2c8 2 11 9 8 16l-4 9z' fill='%23F7F3EC'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFDC80'/%3E%3Cstop offset='1' stop-color='%23FFB238'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='17' fill='url(%23g)'/%3E%3Cpath d='M18 49h28v5H18zM22.5 43c.8-8.6 6.4-12.4 6.8-18l-4 2-2-4.2 9.2-6 2 2.2c8 2 11.2 9 8.2 16l-3.7 8z' fill='%230B0F1A'/%3E%3C/svg%3E" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to review</a>
 
     <header class="site-header">
-      <div class="brand-wrap">
-        <a class="brand" href="./" aria-label="Coach's Desk home">
-          <span class="brand-mark" aria-hidden="true">♞</span>
-          <span class="wordmark">Coach's Desk</span>
-        </a>
-        <span id="game-meta" class="game-meta" title="Current game">No game loaded</span>
-      </div>
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <a class="brand" href="./" aria-label="Coach's Desk home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <defs>
+                  <linearGradient id="brand-g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#FFE08A" />
+                    <stop offset="1" stop-color="#FFB238" />
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="17" fill="url(#brand-g)" />
+                <path d="M17 48h30v6H17zM22 42c.9-9.4 7-13.6 7.4-20l-4.3 2.2-2.1-4.5 9.8-6.3 2.1 2.3c8.6 2.1 12 9.5 8.8 17.2L40 42z" fill="#0B0F1A" />
+                <circle cx="46.5" cy="15.5" r="2.6" fill="#0B0F1A" opacity=".85" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="wordmark">Coach's Desk</span>
+              <span class="brand-sub">PGN review studio</span>
+            </span>
+          </a>
+          <span id="game-meta" class="game-meta" title="Current game">No game loaded</span>
+        </div>
 
-      <div class="header-actions">
-        <button id="open-pgn-btn" class="btn btn-ghost btn-sm" type="button" title="Open a .pgn file">Open PGN</button>
-        <button id="paste-pgn-btn" class="btn btn-ghost btn-sm" type="button" title="Paste PGN text">Paste</button>
-        <button id="sample-btn" class="btn btn-ghost btn-sm" type="button" title="Load a sample annotated game">Sample</button>
-        <label class="coach-picker" for="coach-select">
-          <span class="coach-picker-label">Coach</span>
-          <select id="coach-select" aria-label="Choose a coach">
-            <option value="mara">Mara</option>
-            <option value="bruno">Bruno</option>
-            <option value="ilya">Ilya</option>
-          </select>
-        </label>
-        <button id="settings-btn" class="btn btn-ghost btn-sm identity-btn" type="button" title="Your side and coach voice">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5" /></svg>
-          <span id="identity-chip">You: White</span>
-        </button>
-        <button id="flip-btn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false" title="Flip board (F)">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
-          </svg>
-          <span>Flip</span>
-        </button>
+        <div class="header-actions" role="group" aria-label="Game and coach controls">
+          <button id="open-pgn-btn" class="btn btn-ghost btn-sm" type="button" title="Open a .pgn file">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+            <span>Open PGN</span>
+          </button>
+          <button id="paste-pgn-btn" class="btn btn-ghost btn-sm" type="button" title="Paste PGN text">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5" /><path d="M9.5 4.5V3.5h5v1M9 10h6M9 14h6" /></svg>
+            <span>Paste</span>
+          </button>
+          <button id="sample-btn" class="btn btn-ghost btn-sm" type="button" title="Load a sample annotated game">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17.1l-1.9-4.9-4.9-1.9 4.9-1.9zM18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /></svg>
+            <span>Sample</span>
+          </button>
+          <label class="coach-picker" for="coach-select">
+            <span class="coach-picker-label">Coach</span>
+            <select id="coach-select" aria-label="Choose a coach">
+              <option value="mara">Mara</option>
+              <option value="bruno">Bruno</option>
+              <option value="ilya">Ilya</option>
+            </select>
+          </label>
+          <button id="settings-btn" class="btn btn-ghost btn-sm identity-btn" type="button" title="Your side and coach voice">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5" /></svg>
+            <span id="identity-chip">You: White</span>
+          </button>
+          <button id="flip-btn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false" title="Flip board (F)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
+            </svg>
+            <span>Flip</span>
+          </button>
+        </div>
       </div>
       <input id="pgn-file-input" type="file" accept=".pgn,text/plain" hidden />
     </header>
@@ -55,11 +82,19 @@
 
     <main id="main" class="workspace">
       <section class="board-panel" aria-label="Board and playback">
+        <div class="stage-top">
+          <span class="stage-label"><i class="stage-dot" aria-hidden="true"></i>Analysis board</span>
+          <span class="stage-note">Annotator marks · no engine</span>
+        </div>
+
         <div class="board-frame">
           <div id="board" class="board is-dimmed" role="img" aria-label="Chess board at the starting position"></div>
 
           <div id="empty-state" class="empty-state">
             <div class="empty-card">
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="27" height="27" focusable="false"><path d="M17 48h30v6H17zM22 42c.9-9.4 7-13.6 7.4-20l-4.3 2.2-2.1-4.5 9.8-6.3 2.1 2.3c8.6 2.1 12 9.5 8.8 17.2L40 42z" fill="currentColor" /></svg>
+              </span>
               <p class="eyebrow">Start a review</p>
               <h2 class="empty-title">Load an annotated PGN</h2>
               <p class="empty-copy">Drop a file, paste it, or try the sample game.</p>
@@ -68,6 +103,7 @@
                 <button id="empty-paste" class="btn btn-ghost" type="button">Paste</button>
                 <button id="empty-sample" class="btn btn-ghost" type="button">Try sample</button>
               </div>
+              <p class="empty-foot">or drop a <code>.pgn</code> file anywhere</p>
             </div>
           </div>
         </div>
@@ -80,8 +116,8 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
           <button id="btn-play" class="icon-btn transport-btn transport-play" type="button" aria-label="Play review" title="Play review (Space)" disabled>
-            <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-            <svg class="icon-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
+            <svg class="icon-play" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.3v13.4a.8.8 0 0 0 1.2.7l10.6-6.7a.8.8 0 0 0 0-1.4L9.7 4.6a.8.8 0 0 0-1.2.7z" /></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>
           </button>
           <button id="btn-next" class="icon-btn transport-btn" type="button" aria-label="Next move" title="Next move (→)" disabled>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
@@ -94,48 +130,174 @@
       </section>
 
       <aside class="rail" aria-label="Coach and moves">
-        <section id="coach-card" class="coach-card" aria-label="Coach">
+        <section id="coach-card" class="coach-card" data-coach="mara" data-mood="ready" aria-label="Coach">
           <div class="coach-head">
             <div class="avatar-wrap" aria-hidden="true">
               <div class="coach-avatar" data-avatar="mara">
-                <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4" />
-                  <path d="M17 22c5-8 25-8 30 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                  <circle cx="24" cy="31" r="6" fill="none" stroke="currentColor" stroke-width="2.4" />
-                  <circle cx="40" cy="31" r="6" fill="none" stroke="currentColor" stroke-width="2.4" />
-                  <path d="M30 31h4M24 31h-4M46 31h2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                  <path d="M26 44c4 4 9 4 13 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                <svg viewBox="0 0 120 120" focusable="false">
+                  <defs>
+                    <radialGradient id="mara-bg" cx="28%" cy="16%" r="96%">
+                      <stop offset="0" stop-color="#7FF3E0" /><stop offset=".5" stop-color="#17B3A3" /><stop offset="1" stop-color="#0B4E5C" />
+                    </radialGradient>
+                    <linearGradient id="mara-top" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#FFF6E6" /><stop offset="1" stop-color="#E8D3B4" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="120" height="120" fill="url(#mara-bg)" />
+                  <circle cx="60" cy="62" r="46" fill="#FFFFFF" opacity=".10" />
+                  <path d="M98 16l2.2 5.6 5.6 2.2-5.6 2.2L98 31.6 95.8 26 90.2 23.8l5.6-2.2z" fill="#FFE7A8" opacity=".9" />
+                  <circle cx="20" cy="88" r="3" fill="#FFE7A8" opacity=".55" />
+                  <circle cx="101" cy="78" r="2.2" fill="#FFFFFF" opacity=".4" />
+                  <g fill="#2A1924">
+                    <circle cx="40" cy="36" r="15" /><circle cx="60" cy="28" r="17" /><circle cx="80" cy="36" r="15" />
+                    <circle cx="32" cy="52" r="12" /><circle cx="88" cy="52" r="12" />
+                    <circle cx="35" cy="68" r="10" /><circle cx="85" cy="68" r="10" />
+                    <circle cx="60" cy="44" r="22" />
+                  </g>
+                  <path d="M44 22c4-6 11-8 17-6M74 22c-4-5-9-7-14-6" fill="none" stroke="#4A2C3F" stroke-width="2.4" stroke-linecap="round" opacity=".8" />
+                  <path d="M10 120c2-19 20-30 50-30s48 11 50 30z" fill="url(#mara-top)" />
+                  <path d="M88 96c9 6 14 14 16 24H86c2-9 2-16 2-24z" fill="#E2CBA8" opacity=".7" />
+                  <path d="M48 91l12 15 12-15" fill="none" stroke="#D8BE99" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M52 76h16v16c0 5-16 5-16 0z" fill="#8C4B2E" />
+                  <g transform="translate(83 106)">
+                    <circle r="5.2" fill="#FFD166" />
+                    <path d="M0-3.2l.9 2.2 2.3.2-1.8 1.5.6 2.3L0 1.5-2 3l.6-2.3L-1.4-1l2.3-.2z" fill="#7A4A0B" />
+                  </g>
+                  <circle cx="40" cy="58" r="5" fill="#A8623F" /><circle cx="80" cy="58" r="5" fill="#A8623F" />
+                  <circle cx="40" cy="64" r="3" fill="#FFD166" /><circle cx="80" cy="64" r="3" fill="#FFD166" />
+                  <ellipse cx="60" cy="56" rx="20.5" ry="23" fill="#A8623F" />
+                  <path d="M60 33c11 0 19 8 20 21 0 12-8 23-20 25 8-5 12-14 12-23 0-10-5-18-12-23z" fill="#8C4B2E" opacity=".35" />
+                  <g fill="#2A1924">
+                    <circle cx="45" cy="35" r="10" /><circle cx="60" cy="31" r="11" /><circle cx="75" cy="35" r="10" />
+                    <circle cx="38" cy="44" r="7" /><circle cx="82" cy="44" r="7" />
+                  </g>
+                  <path d="M41 35c10-10 28-10 38 0" fill="none" stroke="#FFD166" stroke-width="4" stroke-linecap="round" />
+                  <path d="M47.5 49.5q4.5-2.8 9 0M63.5 49.5q4.5-2.8 9 0" fill="none" stroke="#231621" stroke-width="2.2" stroke-linecap="round" />
+                  <ellipse cx="46.5" cy="63.5" rx="4.6" ry="2.5" fill="#E58E72" opacity=".55" />
+                  <ellipse cx="73.5" cy="63.5" rx="4.6" ry="2.5" fill="#E58E72" opacity=".55" />
+                  <g class="eyes">
+                    <ellipse cx="52.5" cy="56" rx="2.7" ry="3.4" fill="#231621" />
+                    <ellipse cx="67.5" cy="56" rx="2.7" ry="3.4" fill="#231621" />
+                    <circle cx="53.5" cy="54.7" r="1" fill="#fff" /><circle cx="68.5" cy="54.7" r="1" fill="#fff" />
+                  </g>
+                  <path d="M59.5 58.5q-1.5 4.5 1.8 5.5" fill="none" stroke="#7E4329" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M50.5 67.5q9.5 10 19 0-9.5 3.8-19 0z" fill="#4A1E14" />
                 </svg>
               </div>
               <div class="coach-avatar" data-avatar="bruno" hidden>
-                <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4" />
-                  <path d="M17 25c1-10 29-10 30 0v2H17z" fill="currentColor" />
-                  <path d="M16 27h34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-                  <path d="M23 34h5M36 34h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                  <path d="M23 43c5-3 13-3 18 0-2 5-6 7-9 7s-7-2-9-7z" fill="currentColor" />
+                <svg viewBox="0 0 120 120" focusable="false">
+                  <defs>
+                    <radialGradient id="bruno-bg" cx="28%" cy="16%" r="96%">
+                      <stop offset="0" stop-color="#FDC68A" /><stop offset=".5" stop-color="#F97316" /><stop offset="1" stop-color="#8A2F0C" />
+                    </radialGradient>
+                    <linearGradient id="bruno-jacket" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#243352" /><stop offset="1" stop-color="#131C2E" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="120" height="120" fill="url(#bruno-bg)" />
+                  <circle cx="60" cy="62" r="46" fill="#FFFFFF" opacity=".10" />
+                  <path d="M100 12l-11 19h8l-5 15 16-21h-9z" fill="#FFE7A8" opacity=".9" />
+                  <circle cx="20" cy="34" r="2.6" fill="#FFFFFF" opacity=".45" />
+                  <path d="M6 120c2-17 17-27 38-30h32c21 3 36 13 38 30z" fill="url(#bruno-jacket)" />
+                  <path d="M60 95v25" stroke="#0C1322" stroke-width="2.4" />
+                  <path d="M84 96c9 5 15 12 18 21" fill="none" stroke="#33456A" stroke-width="2.4" stroke-linecap="round" opacity=".8" />
+                  <path d="M42 92c-9 3-14 11-13 21l10-2c0-7 2-12 7-15z" fill="#F6EFE2" />
+                  <path d="M78 92c9 3 14 11 13 21l-10-2c0-7-2-12-7-15z" fill="#F6EFE2" />
+                  <g fill="#F6EFE2">
+                    <circle cx="42" cy="96" r="5" /><circle cx="37" cy="103" r="4.4" /><circle cx="33" cy="109" r="4" />
+                    <circle cx="78" cy="96" r="5" /><circle cx="83" cy="103" r="4.4" /><circle cx="87" cy="109" r="4" />
+                  </g>
+                  <g fill="#D8CAB4">
+                    <circle cx="39" cy="100" r="1.3" /><circle cx="35" cy="107" r="1.2" /><circle cx="81" cy="100" r="1.3" /><circle cx="85" cy="107" r="1.2" />
+                  </g>
+                  <path d="M52 76h16v15c0 5-16 5-16 0z" fill="#C98A63" />
+                  <circle cx="38.5" cy="59" r="5.4" fill="#E8B08A" /><circle cx="81.5" cy="59" r="5.4" fill="#E8B08A" />
+                  <circle cx="38.5" cy="59" r="2.2" fill="#C98A63" /><circle cx="81.5" cy="59" r="2.2" fill="#C98A63" />
+                  <path d="M37 47c-3 6-3 13 1 19 1-7 2-12 5-16zM83 47c3 6 3 13-1 19-1-7-2-12-5-16z" fill="#D6D3D1" />
+                  <ellipse cx="60" cy="57" rx="22" ry="23" fill="#E8B08A" />
+                  <path d="M37 59c-1 19 9 32 23 33 14-1 24-14 23-33-3 8-9 11-15 10-3 2-13 2-16 0-6 1-12-2-15-10z" fill="#E7E5E4" />
+                  <path d="M46 79c2 5 6 8 11 10M73 76c-1 6-4 10-8 13M56 70v6M66 70v6" fill="none" stroke="#BDB6B0" stroke-width="1.7" stroke-linecap="round" />
+                  <path d="M81 56c2 1 3 2 4 4M80 62c1.5 1 2.5 2.5 3 4" fill="none" stroke="#C98A63" stroke-width="1.4" stroke-linecap="round" />
+                  <path d="M44.5 49.5c4-3 9-3.6 13-1.6" fill="none" stroke="#6B7280" stroke-width="3.2" stroke-linecap="round" />
+                  <path d="M63.5 47.6c4-3 10-2.6 14 1" fill="none" stroke="#6B7280" stroke-width="3.2" stroke-linecap="round" />
+                  <g class="eyes">
+                    <ellipse cx="51.5" cy="54.6" rx="2.6" ry="3" fill="#231815" />
+                    <ellipse cx="68.5" cy="54.8" rx="2.6" ry="2.6" fill="#231815" />
+                    <circle cx="52.5" cy="53.4" r=".9" fill="#fff" /><circle cx="69.5" cy="53.8" r=".9" fill="#fff" />
+                  </g>
+                  <ellipse cx="61" cy="61.5" rx="5.2" ry="4.4" fill="#D98B6C" />
+                  <circle cx="59.4" cy="60.2" r="1.3" fill="#F3C6A3" opacity=".8" />
+                  <path d="M45 68.5c4.5-5 10.5-4.4 15 .8 4.5-5.2 10.5-5.8 15-.8-4.5 4.6-10.5 4.6-15 2-4.5 2.6-10.5 2.6-15-2z" fill="#F8FAFC" />
+                  <path d="M49 69.5c4 1.8 8 1.6 11-.2 3 1.8 7 2 11 .2" fill="none" stroke="#C7CDD6" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M51.5 75.2c5 3.8 12.5 2.6 18.5-3.2" fill="none" stroke="#3B1A12" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M32.5 44C31 25 45 12 62 12c17 0 28 13 27 31z" fill="#1E293B" />
+                  <path d="M40 31c6-11 22-15 37-7" fill="none" stroke="#3E5070" stroke-width="2.6" stroke-linecap="round" opacity=".85" />
+                  <path d="M32 42.5c18-4.5 37-4.5 56 0l.5 4.5c-19-4-38-4-57 0z" fill="#0E1726" />
+                  <path d="M34 45.5c20-4.2 45-4 60 2.2 5 2 4 6.5-3.5 6.5-11 0-22-3.2-33-4.2-8-.7-16-.2-23.5 1z" fill="#121C2F" />
+                  <path d="M40 46.5c17-3 36-2 51 3.4" fill="none" stroke="#3E5070" stroke-width="1.6" stroke-linecap="round" opacity=".7" />
+                  <circle cx="62" cy="13.6" r="3" fill="#0E1726" />
                 </svg>
               </div>
               <div class="coach-avatar" data-avatar="ilya" hidden>
-                <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4" />
-                  <path d="M16 24c7-6 25-6 32 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                  <circle cx="24" cy="31" r="6" fill="none" stroke="currentColor" stroke-width="2.4" />
-                  <circle cx="24" cy="31" r="2" fill="currentColor" />
-                  <path d="M37 31h5M47 31c2 4 1 8-2 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-                  <path d="M22 42c0 9 20 9 20 0z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
-                  <path d="M28 48v3M36 48v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                <svg viewBox="0 0 120 120" focusable="false">
+                  <defs>
+                    <radialGradient id="ilya-bg" cx="28%" cy="16%" r="96%">
+                      <stop offset="0" stop-color="#B9C4FE" /><stop offset=".5" stop-color="#6366F1" /><stop offset="1" stop-color="#2A2670" />
+                    </radialGradient>
+                    <linearGradient id="ilya-cardigan" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#4A3360" /><stop offset="1" stop-color="#2C1E3D" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="120" height="120" fill="url(#ilya-bg)" />
+                  <circle cx="60" cy="62" r="46" fill="#FFFFFF" opacity=".10" />
+                  <circle cx="21" cy="24" r="3" fill="#FFE7A8" opacity=".85" />
+                  <circle cx="29.5" cy="18.5" r="1.8" fill="#FFFFFF" opacity=".55" />
+                  <circle cx="16" cy="33" r="1.8" fill="#FFFFFF" opacity=".45" />
+                  <circle cx="101" cy="86" r="2.6" fill="#FFE7A8" opacity=".5" />
+                  <path d="M8 120c2-17 17-27 38-30h28c21 3 36 13 38 30z" fill="url(#ilya-cardigan)" />
+                  <path d="M46 91l14 29 14-29" fill="#F5EFE5" />
+                  <path d="M46 91l12.5 29M74 91l-12.5 29" fill="none" stroke="#5C4178" stroke-width="3.2" stroke-linejoin="round" />
+                  <circle cx="80" cy="112" r="2.2" fill="#FDE68A" /><circle cx="84" cy="103" r="2.2" fill="#FDE68A" />
+                  <path d="M60 101L45 93.5v15zM60 101l15-7.5v15z" fill="#BE123C" />
+                  <path d="M52 96.5l6 3M68 96.5l-6 3" stroke="#F43F5E" stroke-width="1.6" stroke-linecap="round" />
+                  <circle cx="60" cy="101" r="4.4" fill="#E11D48" />
+                  <path d="M53 78h14v15c0 5-14 5-14 0z" fill="#D4B39A" />
+                  <circle cx="41" cy="57" r="4.4" fill="#EFD5C0" /><circle cx="79" cy="57" r="4.4" fill="#EFD5C0" />
+                  <ellipse cx="60" cy="55.5" rx="19.5" ry="23.5" fill="#EFD5C0" />
+                  <path d="M60 32c11 0 18.5 9 19.5 21.5 0 12-8 23-19.5 25.5 8-5.5 12.5-15 12.5-24.5 0-10-5-18-12.5-22.5z" fill="#D4B39A" opacity=".4" />
+                  <path d="M38 48C34 30 42 15 58 12c5-5 14-4 18 2 8 3 12 12 10 24-4-9-10-13-19-13-11-1-20 6-24 17 0 3-1 5-2 6z" fill="#F8FAFC" />
+                  <path d="M46 28c6-7 16-10 26-8M42 39c2-6 6-10 11-13M62 12c4 1 8 4 10 8" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" />
+                  <path d="M39 40c-3 5-3 11-1 16 2-5 3-9 5-12zM81 40c3 5 3 11 1 16-2-5-3-9-5-12z" fill="#F8FAFC" />
+                  <path d="M45.5 45.6c4-3 8.5-3 12-.8" fill="none" stroke="#8A94A6" stroke-width="2.8" stroke-linecap="round" />
+                  <path d="M63.5 43.8c4.5-3 9.5-2.8 13.5 0" fill="none" stroke="#8A94A6" stroke-width="2.8" stroke-linecap="round" />
+                  <g class="eyes">
+                    <ellipse cx="52" cy="53" rx="2.2" ry="2.3" fill="#1E1B2E" />
+                    <ellipse cx="68" cy="53" rx="2.2" ry="2.3" fill="#1E1B2E" />
+                    <path d="M48.4 51.4h7.2M64.4 51.4h7.2" stroke="#1E1B2E" stroke-width="1.8" stroke-linecap="round" />
+                  </g>
+                  <g fill="rgba(255,255,255,.14)" stroke="#FDE68A" stroke-width="2.2">
+                    <circle cx="52" cy="53.2" r="7.8" /><circle cx="68" cy="53.2" r="7.8" />
+                  </g>
+                  <path d="M59.8 52.6q.2-.9.4 0M44.2 52.4l-3.4-1.8M75.8 52.4l3.4-1.8" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" />
+                  <path d="M45.5 61.5c-1 2-1 4-.2 6M74.5 61.5c1 2 1 4 .2 6" fill="none" stroke="#D4B39A" stroke-width="1.4" stroke-linecap="round" />
+                  <path d="M60 56.5l-1.3 7.5c.8 1.8 3.2 1.7 4.2.3" fill="none" stroke="#B88E76" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M52.8 74.2c4.4-1.8 10.2-1.8 14.4 0" fill="none" stroke="#3F2230" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M46.5 68.4c4.6-5.2 10.2-4.6 13.5.2 3.3-4.8 8.9-5.4 13.5-.2-4 4.4-9.2 4.6-13.5 2.2-4.3 2.4-9.5 2.2-13.5-2.2z" fill="#F8FAFC" />
+                  <path d="M49.5 69.4c3.6 1.6 7.4 1.4 10.5-.4 3.1 1.8 6.9 2 10.5.4" fill="none" stroke="#C7CDD6" stroke-width="1.3" stroke-linecap="round" />
+                  <path d="M51 77.5c5.5 3 12.5 3 18 0-1 8-5 13.5-9 16-4-2.5-8-8-9-16z" fill="#F8FAFC" />
+                  <path d="M56 84c1.5 4 3 6.5 4 8M65 84c-1 3-2.2 5.5-3.5 7.5" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" />
                 </svg>
               </div>
             </div>
 
             <div class="coach-ident">
+              <span class="coach-kicker">In your corner</span>
               <h2 id="coach-name" class="coach-name">Mara</h2>
               <p id="coach-title" class="coach-title">Patient club coach</p>
             </div>
 
             <div class="coach-tools">
-              <span class="speaking-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="speaking-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
               <button id="sound-toggle" class="icon-btn sound-toggle" type="button" aria-pressed="true" aria-label="Coach audio" title="Coach audio">
                 <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
                 <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M17 9l4 6M21 9l-4 6" /></svg>
@@ -188,7 +350,7 @@
         <section class="moves-card" aria-label="Moves">
           <div class="moves-head">
             <h2 class="card-title">Moves</h2>
-            <span class="moves-hint">← → to step</span>
+            <span class="moves-hint"><kbd>←</kbd><kbd>→</kbd> to step</span>
           </div>
           <div class="review-bar">
             <div class="review-tabs" role="group" aria-label="Move filter">
@@ -196,7 +358,7 @@
               <button class="review-tab" type="button" data-filter="key" aria-pressed="false">Key <span id="count-key" class="tab-count">0</span></button>
               <button class="review-tab" type="button" data-filter="mine" aria-pressed="false">My moves <span id="count-mine" class="tab-count">0</span></button>
             </div>
-            <button id="challenge-toggle" class="challenge-toggle" type="button" aria-pressed="false" title="Pause before key moments and ask you to predict the move">Challenge me</button>
+            <button id="challenge-toggle" class="challenge-toggle" type="button" aria-pressed="false" title="Pause before key moments and ask you to predict the move"><span>Challenge me</span></button>
           </div>
           <div id="moves" class="moves" role="list"></div>
           <p id="moves-empty" class="moves-empty">No moves yet. Load a PGN to see the score sheet.</p>
@@ -219,12 +381,14 @@
     </main>
 
     <footer class="site-footer">
+      <p class="footer-brand"><span class="footer-dot" aria-hidden="true"></span>Coach's Desk</p>
       <p>Runs in your browser · PGNs never leave your device · Annotator-powered review</p>
       <p><a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Credits &amp; licenses</a></p>
     </footer>
 
     <dialog id="pgn-dialog" class="pgn-dialog" aria-labelledby="pgn-dialog-title">
       <div class="dialog-card">
+        <p class="dialog-eyebrow">Import</p>
         <h2 id="pgn-dialog-title" class="dialog-title">Paste a PGN</h2>
         <p class="dialog-hint">Annotated PGN with comments and NAGs. Only the first game and mainline are played.</p>
         <label class="sr-only" for="pgn-textarea">PGN text</label>
@@ -239,6 +403,7 @@
 
     <dialog id="settings-dialog" class="pgn-dialog" aria-labelledby="settings-title">
       <div class="dialog-card">
+        <p class="dialog-eyebrow">Preferences</p>
         <h2 id="settings-title" class="dialog-title">Coach settings</h2>
         <p class="dialog-hint">Make the review feel like yours. Saved only in this browser.</p>
 
@@ -284,6 +449,7 @@
 
     <dialog id="journal-entry-dialog" class="pgn-dialog" aria-labelledby="journal-entry-title">
       <div class="dialog-card">
+        <p class="dialog-eyebrow">Blunder journal</p>
         <h2 id="journal-entry-title" class="dialog-title">Save to blunder journal</h2>
         <p id="journal-entry-context" class="dialog-hint"></p>
         <fieldset class="settings-group">
@@ -305,7 +471,10 @@
     <dialog id="journal-dialog" class="pgn-dialog" aria-labelledby="journal-title">
       <div class="dialog-card journal-dialog-card">
         <div class="journal-head">
-          <h2 id="journal-title" class="dialog-title">Blunder journal</h2>
+          <div>
+            <p class="dialog-eyebrow">Spaced review</p>
+            <h2 id="journal-title" class="dialog-title">Blunder journal</h2>
+          </div>
           <button id="journal-export-btn" class="btn btn-ghost btn-sm" type="button">Export Markdown</button>
         </div>
         <p class="dialog-hint">Due entries return at 1, 3, 7, 14 and 30 days. Saved only in this browser.</p>
@@ -327,6 +496,7 @@
       <div class="drop-card">
         <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3h16v-3" /></svg>
         <p>Drop PGN to review</p>
+        <span>It stays on your device</span>
       </div>
     </div>
 
