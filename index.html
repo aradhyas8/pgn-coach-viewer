@@ -32,6 +32,10 @@
             <option value="ilya">Ilya</option>
           </select>
         </label>
+        <button id="settings-btn" class="btn btn-ghost btn-sm identity-btn" type="button" title="Your side and coach voice">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5" /></svg>
+          <span id="identity-chip">You: White</span>
+        </button>
         <button id="flip-btn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false" title="Flip board (F)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
@@ -140,7 +144,10 @@
           </div>
 
           <div class="coach-subhead">
-            <span id="coach-mood" class="mood-pill" data-tone="ready">Ready</span>
+            <div class="coach-tags">
+              <span id="coach-mood" class="mood-pill" data-tone="ready">Ready</span>
+              <span id="move-owner" class="owner-pill" hidden></span>
+            </div>
             <span id="note-kind" class="note-kind">Get started</span>
           </div>
 
@@ -186,6 +193,50 @@
         <div class="dialog-actions">
           <button id="paste-cancel" class="btn btn-ghost" type="button">Cancel</button>
           <button id="paste-load" class="btn btn-primary" type="button">Load PGN</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="settings-dialog" class="pgn-dialog" aria-labelledby="settings-title">
+      <div class="dialog-card">
+        <h2 id="settings-title" class="dialog-title">Coach settings</h2>
+        <p class="dialog-hint">Make the review feel like yours. Saved only in this browser.</p>
+
+        <fieldset class="settings-group">
+          <legend class="settings-label">Your seat</legend>
+          <div class="segmented" aria-label="Your side">
+            <label class="segment">
+              <input type="radio" name="you-mode" value="w" />
+              <span>I'm White</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="you-mode" value="b" />
+              <span>I'm Black</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="you-mode" value="auto" />
+              <span>Auto (username)</span>
+            </label>
+          </div>
+          <label class="field-label" for="identity-username">Chess.com / Lichess username <span class="field-optional">(for Auto)</span></label>
+          <input id="identity-username" class="text-input" type="text" autocomplete="username" spellcheck="false" placeholder="e.g. aradhyas8" />
+          <p id="identity-preview" class="settings-hint" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="settings-group">
+          <legend class="settings-label">Coach voice</legend>
+          <label class="sr-only" for="voice-select">Coach voice</label>
+          <div class="voice-row">
+            <select id="voice-select" class="voice-select">
+              <option value="">Automatic (best match per coach)</option>
+            </select>
+            <button id="voice-test-btn" class="btn btn-ghost btn-sm" type="button">Test voice</button>
+          </div>
+          <p id="voice-hint" class="settings-hint">Uses voices installed on this device. Each coach keeps their own pace and pitch.</p>
+        </fieldset>
+
+        <div class="dialog-actions">
+          <button id="settings-done" class="btn btn-primary" type="button">Done</button>
         </div>
       </div>
     </dialog>

@@ -118,6 +118,13 @@ Exports `COACHES`, `speakSan(san)`, `buildNarration(ply, coach)`, `resolveVoice(
 3. Public URL: `https://<owner>.github.io/<repo>/`; works for any repo name and also root/custom-domain hosting because all paths are relative.
 4. Verification: serve `dist/` locally under `/pgn-coach/` and confirm every asset/sprite request resolves there; after deploy, open the Pages URL on desktop and a real phone browser and exercise load/sample, stepping, flip, coach switch, autoplay, and paste error.
 
+## Post-v1 additions (no-AI personalization)
+
+- **Your seat:** header chip opens a "Coach settings" dialog. Side mode `w` / `b` / `auto`; in `auto`, a saved Chess.com/Lichess username (case-insensitive, leading `@` ignored) is matched against PGN `White`/`Black` headers. Empty or unmatched usernames fall back to White; the dialog preview explains which rule applied. Persisted in `localStorage` (`pgnCoach.settings.v1`); no backend needed.
+- **Coach voice:** dialog lets the user pick any installed system voice (stored as `voiceURI`/name) or Automatic. A picked voice overrides each coach's voice hints while keeping per-coach rate/pitch; "Test voice" previews it. No cloud TTS or API keys.
+- **Personal narration:** each ply shows a "Your move" / "Opponent move" pill; unannotated fallback narration uses `you played…` vs `your opponent played…` according to the resolved seat. Annotated PGN comments remain verbatim (no AI rewriting).
+- **Files:** `src/identity.js` (`normalizeUsername`, `resolveIdentity`), `tests/identity.test.js`; dialog markup/styles in `index.html`, `src/main.js`, `src/styles.css`; `resolveVoice`/`speak`/`buildNarration` in `src/coaches.js` accept preferred voice and `{ userSide }`.
+
 ## What is left to the builder
 
 Exact parser AST/cm-chessboard APIs are pinned in `docs/research/tech-spike.md`; visual tokens/personas/layout in `docs/research/ui-direction.md`; step-by-step tasks in `docs/superpowers/plans/2026-12-15-pgn-coach-viewer.md`.

@@ -30,7 +30,9 @@ Don't open `dist/index.html` via `file://` — ES modules and board sprite loadi
 
 - Load a PGN via **Open PGN** (file picker), drag-and-drop, **Paste**, or try the bundled **Sample**.
 - PGN comments become coach notes. NAGs `!`, `?`, `!!`, `??`, `!?`, `?!` become badges; other NAG codes are ignored.
-- Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines (for example "Okay, bishop takes f3. Keep following the thread."), shown as a "Quick note".
+- Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines ("Okay, you played bishop takes f3. Keep following the thread." / "Okay, your opponent played knight to f3. Hmm."), shown as a "Quick note".
+- **Your seat:** click **You: White** in the header to choose White, Black, or **Auto (username)**. Auto matches the username (case-insensitive, leading `@` ignored) against the PGN `White`/`Black` headers. An empty or unmatched username falls back to White and explains why in settings.
+- **Personal coaching:** each move gets a "Your move" / "Opponent move" pill, and unannotated moves are spoken as "you played…" or "your opponent played…" based on your seat. Annotated PGN comments are still read verbatim. Side, username and voice choice are saved only in this browser's local storage.
 - Mainline only; variations are ignored. Multi-game PGNs load the first game (with a notice).
 - Custom start positions via `[SetUp "1"]` / `[FEN "..."]` are supported, including Black to move.
 - Valid NAG-after-comment order (`{ comment } $n`) is normalized before parsing.
@@ -52,6 +54,7 @@ Shortcuts are ignored in text fields (inputs, textareas, selects, contenteditabl
 
 - Three coaches: **Mara** (patient club coach), **Bruno** (blunt blitz veteran), **Ilya** (dry endgame professor).
 - Speech uses the browser's built-in speech synthesis; voices and quality depend on the device/browser (best on desktop Chrome/Edge/Safari with system voices; mobile may need a tap to start audio).
+- **Coach voice:** in the same settings dialog, pick any installed system voice (or leave Automatic for each coach's preferred voice). Your pick applies to every coach while each keeps their own pace and pitch; **Test voice** previews it. Side, username and voice choice are saved only in this browser's local storage.
 - If no voice is available or speech fails, the app shows "Voice unavailable — reading pace" and autoplays at a fixed reading pace. Speech only starts from a user action, never on page load.
 - No API keys, no cloud TTS. Don't commit private PGNs to the repo — load them in the browser.
 
@@ -70,8 +73,8 @@ Full notices: [public/THIRD_PARTY_NOTICES.md](public/THIRD_PARTY_NOTICES.md) (co
 ## Project structure
 
 - `index.html` — page shell and inline SVG assets.
-- `src/` — `model.js` (PGN → plies, comments, badges), `coaches.js` (presets, narration, speech), `board.js` (chessboard adapter), `sample.js` (sample game), `main.js` (UI wiring), `styles.css`.
-- `tests/` — Node tests for model and coaches.
+- `src/` — `model.js` (PGN → plies, comments, badges), `coaches.js` (presets, narration, speech), `identity.js` (side/username matching), `board.js` (chessboard adapter), `sample.js` (sample game), `main.js` (UI wiring), `styles.css`.
+- `tests/` — Node tests for model, coaches and identity.
 - `public/` — board sprites and `THIRD_PARTY_NOTICES.md`, copied verbatim into `dist/`.
 - `.github/workflows/deploy.yml` — GitHub Pages build and deploy.
 

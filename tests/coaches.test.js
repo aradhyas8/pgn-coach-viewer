@@ -50,6 +50,25 @@ test('buildNarration speaks PGN prose as written, otherwise natural coach phrasi
   const brilliant = buildNarration({ ...base, badge: { tone: 'brilliant' } }, mara)
   assert.ok(brilliant.text.startsWith('Okay, knight takes f3, check. '))
   assert.ok(brilliant.text.endsWith(mara.quips.brilliant))
+
+  // Comments stay verbatim; fallback lines address "you" and "your opponent" by side.
+  assert.deepEqual(
+    buildNarration({ ...base, comment: 'A fork.' }, mara, { userSide: 'w' }),
+    { text: 'A fork.', source: 'pgn' },
+  )
+  const ilya = COACHES[2]
+  assert.equal(
+    buildNarration(base, mara, { userSide: 'b' }).text,
+    `Okay, you played knight takes f3, check. ${mara.quips.quiet}`,
+  )
+  assert.equal(
+    buildNarration(base, bruno, { userSide: 'w' }).text,
+    `Your opponent played knight takes f3, check. ${bruno.quips.quiet}`,
+  )
+  assert.equal(
+    buildNarration(base, ilya, { userSide: 'b' }).text,
+    `Now, you played knight takes f3, check. ${ilya.quips.quiet}`,
+  )
 })
 
 test('resolveVoice follows hints, falls back to English, then null', () => {
@@ -63,6 +82,11 @@ test('resolveVoice follows hints, falls back to English, then null', () => {
   assert.equal(resolveVoice({ ...coach, voiceHints: ['Nobody'] }, voices).name, 'Samantha')
   assert.equal(resolveVoice({ ...coach, voiceHints: ['Nobody'] }, [voices[0]]).name, 'Thomas')
   assert.equal(resolveVoice(coach, []), null)
+
+  // An explicitly picked voice wins over coach hints, even if it is not English.
+  assert.equal(resolveVoice(coach, voices, 'Thomas').name, 'Thomas')
+  assert.equal(resolveVoice(coach, voices, 'Samantha').name, 'Samantha')
+  assert.equal(resolveVoice(coach, voices, 'Missing Voice').name, 'Daniel')
 })
 
 test('speak reports failure instead of pretending to narrate when the browser API is absent', () => {

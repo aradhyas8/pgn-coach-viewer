@@ -102,9 +102,13 @@ export function speakSan(rawSan) {
   return `pawn to ${dest}${promotion}${suffix}`
 }
 
-export function resolveVoice(coach, voices) {
+export function resolveVoice(coach, voices, preferredVoice = '') {
   const list = Array.from(voices ?? [])
   if (list.length === 0) return null
+  if (preferredVoice) {
+    const picked = list.find((voice) => (voice.voiceURI || voice.name) === preferredVoice)
+    if (picked) return picked
+  }
   const english = list.filter((voice) => /^en\b/i.test(voice.lang || ''))
   const pool = english.length > 0 ? english : list
   for (const hint of coach.voiceHints ?? []) {
@@ -115,18 +119,28 @@ export function resolveVoice(coach, voices) {
   return pool[0] ?? null
 }
 
-export function buildNarration(ply, coach) {
+export function buildNarration(ply, coach, { userSide } = {}) {
   if (ply.comment) return { text: ply.comment, source: 'pgn' }
   const tone = ply.badge?.tone ?? 'quiet'
   const quip = coach.quips[tone] ?? coach.quips.quiet
   const clause = speakSan(ply.san)
-  const sentence = coach.lead
-    ? `${coach.lead}${clause}.`
-    : `${clause.charAt(0).toUpperCase()}${clause.slice(1)}.`
+
+  let sentence
+  if (userSide === 'w' || userSide === 'b') {
+    const subject = ply.color === userSide ? 'you' : 'your opponent'
+    const verb = `played ${clause}`
+    sentence = coach.lead
+      ? `${coach.lead}${subject} ${verb}.`
+      : `${subject.charAt(0).toUpperCase()}${subject.slice(1)} ${verb}.`
+  } else {
+    sentence = coach.lead
+      ? `${coach.lead}${clause}.`
+      : `${clause.charAt(0).toUpperCase()}${clause.slice(1)}.`
+  }
   return { text: `${sentence} ${quip}`, source: 'auto' }
 }
 
-export function speak(text, coach, { onEnd, onError } = {}) {
+export function speak(text, coach, { onEnd, onError, voiceURI } = {}) {
   if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
     return false
   }
@@ -136,7 +150,7 @@ export function speak(text, coach, { onEnd, onError } = {}) {
     if (voices.length === 0) return false
     synth.cancel()
     const utterance = new window.SpeechSynthesisUtterance(text)
-    const voice = resolveVoice(coach, voices)
+    const voice = resolveVoice(coach, voices, voiceURI)
     if (voice) {
       utterance.voice = voice
       utterance.lang = voice.lang || 'en-US'

@@ -3,6 +3,7 @@ import { buildGames, formatPgnError } from './model.js'
 import { COACHES, buildNarration, speak, stopSpeaking } from './coaches.js'
 import { START_FEN, createBoard } from './board.js'
 import { SAMPLE_PGN } from './sample.js'
+import { resolveIdentity } from './identity.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -37,6 +38,17 @@ const ui = {
   sampleBtn: $('sample-btn'),
   coachSelect: $('coach-select'),
   flipBtn: $('flip-btn'),
+  settingsBtn: $('settings-btn'),
+  identityChip: $('identity-chip'),
+  moveOwner: $('move-owner'),
+  settingsDialog: $('settings-dialog'),
+  youModeInputs: [...document.querySelectorAll('input[name="you-mode"]')],
+  identityUsername: $('identity-username'),
+  identityPreview: $('identity-preview'),
+  voiceSelect: $('voice-select'),
+  voiceTestBtn: $('voice-test-btn'),
+  voiceHint: $('voice-hint'),
+  settingsDone: $('settings-done'),
   pgnFileInput: $('pgn-file-input'),
   banner: $('banner'),
   bannerText: $('banner-text'),
@@ -61,9 +73,10 @@ const MOODS = {
   ready: 'Ready',
 }
 
+const STORAGE_KEY = 'pgnCoach.settings.v1'
+
 const state = {
   game: null,
-  games: [],
   current: -1,
   coach: COACHES[0],
   soundOn: true,
@@ -73,9 +86,110 @@ const state = {
   watchdogTimer: null,
   bannerTimer: null,
   speechId: 0,
+  youMode: 'auto',
+  username: '',
+  voiceURI: '',
+  identity: { side: 'w', source: 'default' },
 }
 
 const board = createBoard(ui.board, START_FEN)
+
+/* ---------- Saved settings, identity and voice choices ---------- */
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    if (!saved || typeof saved !== 'object') return
+    if (saved.youMode === 'auto' || saved.youMode === 'w' || saved.youMode === 'b') state.youMode = saved.youMode
+    if (typeof saved.username === 'string') state.username = saved.username
+    if (typeof saved.voiceURI === 'string') state.voiceURI = saved.voiceURI
+  } catch {
+    // Storage can be unavailable in private modes; defaults still work.
+  }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      youMode: state.youMode,
+      username: state.username,
+      voiceURI: state.voiceURI,
+    }))
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function refreshIdentity() {
+  state.identity = resolveIdentity({
+    mode: state.youMode,
+    username: state.username,
+    headers: state.game?.headers ?? {},
+  })
+  syncIdentityUI()
+}
+
+function syncIdentityUI() {
+  const side = SIDE_NAME[state.identity.side]
+  ui.identityChip.textContent = `You: ${side}`
+  ui.settingsBtn.title = `You're ${side} — side & coach voice settings`
+  ui.settingsBtn.setAttribute('aria-label', `Coach settings. Currently you are ${side}.`)
+  for (const input of ui.youModeInputs) input.checked = input.value === state.youMode
+  if (document.activeElement !== ui.identityUsername) ui.identityUsername.value = state.username
+  updateIdentityPreview()
+}
+
+function updateIdentityPreview() {
+  const side = SIDE_NAME[state.identity.side]
+  const handle = state.username.trim().replace(/^@+/, '')
+  let message
+  let tone = ''
+
+  if (!state.game) {
+    if (state.youMode === 'auto') {
+      message = handle
+        ? `We'll match “${handle}” against White and Black in the PGN.`
+        : 'No username yet — Auto falls back to White until a username matches.'
+    } else {
+      message = `You'll be shown as ${side} in every game.`
+    }
+  } else {
+    const { headers } = state.game
+    const opponentName = state.identity.side === 'w' ? headers.Black || 'Black' : headers.White || 'White'
+    if (state.identity.source === 'username') {
+      message = `Matched “${handle}” — you're ${side} vs ${opponentName}.`
+      tone = 'ok'
+    } else if (state.identity.source === 'manual') {
+      message = `You're ${side} vs ${opponentName}.`
+    } else if (state.identity.source === 'unmatched') {
+      message = `“${handle}” isn't in the White or Black headers for this game — showing you as ${side} vs ${opponentName}. Pick a side or fix the username.`
+      tone = 'warn'
+    } else {
+      message = `No username yet — showing you as ${side} vs ${opponentName}.`
+    }
+  }
+  ui.identityPreview.textContent = message
+  if (tone) ui.identityPreview.dataset.state = tone
+  else delete ui.identityPreview.dataset.state
+}
+
+function populateVoiceOptions(voices = window.speechSynthesis?.getVoices?.() ?? []) {
+  const sorted = [...voices].sort(
+    (a, b) => (a.lang || '').localeCompare(b.lang || '') || (a.name || '').localeCompare(b.name || ''),
+  )
+  const options = [new Option('Automatic (best match per coach)', '')]
+  for (const voice of sorted) {
+    options.push(new Option(`${voice.name} (${voice.lang || 'voice'})`, voice.voiceURI || voice.name))
+  }
+  ui.voiceSelect.replaceChildren(...options)
+  const hasSaved = sorted.some((voice) => (voice.voiceURI || voice.name) === state.voiceURI)
+  ui.voiceSelect.value = hasSaved ? state.voiceURI : ''
+  ui.voiceSelect.disabled = sorted.length === 0
+  ui.voiceTestBtn.disabled = sorted.length === 0
+  ui.voiceHint.textContent = sorted.length === 0
+    ? 'No system voices found in this browser — narration will use the reading-pace fallback.'
+    : 'Uses voices installed on this device. Each coach keeps their own pace and pitch.'
+}
 
 /* ---------- UI sync ---------- */
 
@@ -116,12 +230,14 @@ function showVoiceNote(show) {
 
 function syncVoiceAvailability() {
   const synth = window.speechSynthesis
+  const voices = synth?.getVoices?.() ?? []
   const ready = Boolean(
     synth &&
     typeof window.SpeechSynthesisUtterance === 'function' &&
-    (synth.getVoices?.().length ?? 0) > 0,
+    voices.length > 0,
   )
   if (ready) showVoiceNote(false)
+  populateVoiceOptions(voices)
 }
 
 /* ---------- Rendering ---------- */
@@ -131,7 +247,7 @@ function currentNarration() {
     if (state.game?.gameComment) return { text: state.game.gameComment, source: 'game' }
     return { text: state.coach.greeting, source: 'greeting' }
   }
-  return buildNarration(state.game.plies[state.current], state.coach)
+  return buildNarration(state.game.plies[state.current], state.coach, { userSide: state.identity.side })
 }
 
 function setBubble({ label, badge, text, noteKind, mood, moodTone }) {
@@ -163,6 +279,9 @@ function render() {
     const side = startFen.split(' ')[1] === 'b' ? 'Black' : 'White'
     board.show(startFen, null)
     ui.board.setAttribute('aria-label', 'Chess board at the starting position')
+    ui.moveOwner.hidden = true
+    ui.moveOwner.textContent = ''
+    delete ui.moveOwner.dataset.owner
     setBubble({
       label: 'Starting position',
       badge: null,
@@ -179,7 +298,11 @@ function render() {
       'aria-label',
       `Chess board after move ${ply.moveNumber}${ply.color === 'w' ? '.' : '...'} ${ply.san}`,
     )
-    const narration = buildNarration(ply, state.coach)
+    const narration = buildNarration(ply, state.coach, { userSide: state.identity.side })
+    const isMine = ply.color === state.identity.side
+    ui.moveOwner.hidden = false
+    ui.moveOwner.textContent = isMine ? 'Your move' : 'Opponent move'
+    ui.moveOwner.dataset.owner = isMine ? 'you' : 'opponent'
     const moodTone = ply.badge?.tone ?? 'quiet'
     setBubble({
       label: `${ply.moveNumber}${ply.color === 'w' ? '.' : '…'} ${ply.san}`,
@@ -310,6 +433,7 @@ function speakCurrent(onEnd, onError) {
   const speechId = ++state.speechId
   ui.coachCard.classList.add('is-speaking')
   const started = speak(text, state.coach, {
+    voiceURI: state.voiceURI,
     onEnd: () => {
       if (speechId !== state.speechId) return
       ui.coachCard.classList.remove('is-speaking')
@@ -489,9 +613,9 @@ function loadPgn(text, { paste = false } = {}) {
     }
 
     pauseAutoplay()
-    state.games = games
     state.game = game
     state.current = -1
+    refreshIdentity()
 
     ui.emptyState.hidden = true
     ui.board.classList.remove('is-dimmed')
@@ -576,6 +700,18 @@ function toggleSound() {
   }
 }
 
+function openSettingsDialog() {
+  pauseAutoplay()
+  syncIdentityUI()
+  populateVoiceOptions()
+  if (!ui.settingsDialog.open) ui.settingsDialog.showModal()
+  ui.identityUsername.focus()
+}
+
+function closeSettingsDialog() {
+  if (ui.settingsDialog.open) ui.settingsDialog.close()
+}
+
 /* ---------- Wiring ---------- */
 
 ui.openPgnBtn.addEventListener('click', openFilePicker)
@@ -616,6 +752,43 @@ ui.soundToggle.addEventListener('click', toggleSound)
 ui.replayBtn.addEventListener('click', replayCurrent)
 ui.flipBtn.addEventListener('click', flipBoard)
 
+ui.settingsBtn.addEventListener('click', openSettingsDialog)
+ui.settingsDone.addEventListener('click', closeSettingsDialog)
+ui.settingsDialog.addEventListener('click', (event) => {
+  if (event.target === ui.settingsDialog) closeSettingsDialog()
+})
+for (const input of ui.youModeInputs) {
+  input.addEventListener('change', () => {
+    if (!input.checked) return
+    state.youMode = input.value
+    saveSettings()
+    refreshIdentity()
+    render()
+  })
+}
+ui.identityUsername.addEventListener('input', () => {
+  state.username = ui.identityUsername.value
+  saveSettings()
+  refreshIdentity()
+  render()
+})
+ui.voiceSelect.addEventListener('change', () => {
+  state.voiceURI = ui.voiceSelect.value
+  saveSettings()
+  ui.voiceHint.textContent = state.voiceURI
+    ? 'Your picked voice applies to every coach; each coach keeps their own pace and pitch.'
+    : 'Uses voices installed on this device. Each coach keeps their own pace and pitch.'
+})
+ui.voiceTestBtn.addEventListener('click', () => {
+  pauseAutoplay()
+  if (!state.soundOn) {
+    state.soundOn = true
+    syncSoundUI()
+  }
+  const ok = speakCurrent()
+  if (!ok) ui.voiceHint.textContent = 'No voice available right now — narration will use the reading-pace fallback.'
+})
+
 ui.btnFirst.addEventListener('click', () => {
   if (state.game) goTo(-1)
 })
@@ -634,7 +807,7 @@ ui.moves.addEventListener('click', (event) => {
 
 window.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (ui.pgnDialog.open) return
+  if (ui.pgnDialog.open || ui.settingsDialog.open) return
   const target = event.target instanceof Element ? event.target : null
   if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
 
@@ -713,6 +886,8 @@ window.addEventListener('beforeunload', () => {
 
 window.speechSynthesis?.addEventListener?.('voiceschanged', syncVoiceAvailability)
 
+loadSettings()
+refreshIdentity()
 syncCoachUI()
 syncSoundUI()
 syncVoiceAvailability()
