@@ -120,6 +120,10 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 50%;
   background: var(--spruce);
   color: var(--bg);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  line-height: 1;
+  padding-bottom: 2px;
 }
 
 .wordmark {
@@ -560,10 +564,9 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .move-label {
   color: var(--spruce);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  letter-spacing: .01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -653,6 +656,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .moves {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1px;

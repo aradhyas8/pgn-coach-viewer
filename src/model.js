@@ -13,10 +13,16 @@ export const NAG_BADGES = {
 const BADGE_PRIORITY = ['$4', '$2', '$6', '$5', '$3', '$1']
 
 // Parser rejects the common `{comment} $n` order; move NAGs in front of comments.
+// An intro comment before move 1 has no move to attach a NAG to, so orphan NAGs there are dropped.
 export function normalizePgn(pgn) {
-  return String(pgn ?? '')
-    .replace(/\{([^{}]*)\}\s*((?:\$\d+\s*)+)/g, '$2{$1} ')
-    .trim()
+  const lines = String(pgn ?? '').replace(/^\uFEFF/, '').split('\n')
+  let split = 0
+  while (split < lines.length && (lines[split].trim() === '' || /^\s*\[[^\]]*\]\s*$/.test(lines[split]))) split += 1
+  const headers = lines.slice(0, split).join('\n')
+  let movetext = lines.slice(split).join('\n')
+  movetext = movetext.replace(/^(\s*\{[^{}]*\}\s*)((?:\$\d+\s*)+)/, '$1')
+  movetext = movetext.replace(/\{([^{}]*)\}\s*((?:\$\d+\s*)+)/g, '$2{$1} ')
+  return `${headers}${headers ? '\n' : ''}${movetext}`.trim()
 }
 
 function tagValue(value) {
@@ -96,10 +102,21 @@ function buildGame(parsed, index) {
 
 export function buildGames(pgn) {
   const parsed = parseGames(normalizePgn(pgn))
-  if (!Array.isArray(parsed) || parsed.length === 0 || !parsed[0]?.moves?.length) {
-    throw new Error('No moves found in PGN.')
+  const playable = (Array.isArray(parsed) ? parsed : []).filter(
+    (game) => Array.isArray(game?.moves) && game.moves.length > 0,
+  )
+  if (playable.length === 0) throw new Error('No moves found in PGN.')
+
+  const built = []
+  for (const game of playable) {
+    try {
+      built.push(buildGame(game, built.length))
+    } catch (error) {
+      if (built.length === 0) throw error
+      // Only the first playable game is shown; skip a malformed later game.
+    }
   }
-  return parsed.map((game, index) => buildGame(game, index))
+  return built
 }
 
 export function formatPgnError(error) {

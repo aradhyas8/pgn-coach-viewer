@@ -11,6 +11,7 @@ export const COACHES = [
     pitch: 1.0,
     voiceHints: ['Google US English', 'Samantha', 'Microsoft Aria', 'Zira'],
     greeting: "Load a PGN and I'll walk you through every move.",
+    lead: 'Okay, ',
     quips: {
       brilliant: 'Brilliant — that is a move worth remembering.',
       good: 'A good move; it fits the plan nicely.',
@@ -30,6 +31,7 @@ export const COACHES = [
     pitch: 0.85,
     voiceHints: ['Microsoft Guy', 'Google UK English Male', 'Daniel', 'David'],
     greeting: "Give me a PGN. Let's see what happened.",
+    lead: '',
     quips: {
       brilliant: 'Brilliant. Absolute fireworks.',
       good: 'Good move. Keep the pressure on.',
@@ -49,6 +51,7 @@ export const COACHES = [
     pitch: 0.9,
     voiceHints: ['Google UK English Female', 'Microsoft Ryan', 'Daniel', 'Google US English'],
     greeting: "A PGN, please. We'll examine the moves in order.",
+    lead: 'Now, ',
     quips: {
       brilliant: 'Brilliant. The engine would approve.',
       good: 'Sound. Nothing flashy, just correct.',
@@ -115,12 +118,12 @@ export function resolveVoice(coach, voices) {
 export function buildNarration(ply, coach) {
   if (ply.comment) return { text: ply.comment, source: 'pgn' }
   const tone = ply.badge?.tone ?? 'quiet'
-  const side = ply.color === 'w' ? 'White' : 'Black'
   const quip = coach.quips[tone] ?? coach.quips.quiet
-  return {
-    text: `Move ${ply.moveNumber}, ${side}: ${speakSan(ply.san)}. ${quip}`,
-    source: 'auto',
-  }
+  const clause = speakSan(ply.san)
+  const sentence = coach.lead
+    ? `${coach.lead}${clause}.`
+    : `${clause.charAt(0).toUpperCase()}${clause.slice(1)}.`
+  return { text: `${sentence} ${quip}`, source: 'auto' }
 }
 
 export function speak(text, coach, { onEnd, onError } = {}) {

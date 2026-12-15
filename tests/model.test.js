@@ -61,6 +61,29 @@ test('normalizes NAG-after-comment form before parsing', () => {
   assert.equal(prose.plies[1].comment, 'Fine.')
 })
 
+test('keeps an intro comment followed by orphan NAG(s) before move 1', () => {
+  const [game] = buildGames('{Intro words.} $1 1. e4 e5 *')
+  assert.equal(game.gameComment, 'Intro words.')
+  assert.equal(game.plies.length, 2)
+  const [tagged] = buildGames('[Event "Intro"]\n[White "A"]\n[Black "B"]\n\n{Tagged intro.} $1 $2 1. d4 d5 *')
+  assert.equal(tagged.gameComment, 'Tagged intro.')
+  assert.equal(tagged.plies.length, 2)
+})
+
+test('loads the first game that has moves when an earlier game is empty', () => {
+  const games = buildGames('[Event "Empty"]\n[Result "*"]\n\n*\n\n[Event "Real"]\n[White "A"]\n[Black "B"]\n\n1. e4 e5 *')
+  assert.equal(games.length, 1)
+  assert.equal(games[0].headers.Event, 'Real')
+  assert.equal(games[0].plies.length, 2)
+})
+
+test('skips a broken later game when the first game is valid', () => {
+  const games = buildGames('[Event "Good"]\n[White "A"]\n[Black "B"]\n\n1. e4 *\n\n[Event "Bad"]\n[SetUp "1"]\n[FEN "not a fen"]\n\n1. e4 *')
+  assert.equal(games.length, 1)
+  assert.equal(games[0].headers.Event, 'Good')
+  assert.equal(games[0].plies.length, 1)
+})
+
 test('multi-game PGN returns every game; later game has no variations', () => {
   const games = buildGames(ANNOTATED)
   assert.equal(games.length, 2)

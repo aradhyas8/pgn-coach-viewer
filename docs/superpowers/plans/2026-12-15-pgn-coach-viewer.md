@@ -262,7 +262,7 @@ test('buildNarration prefers PGN prose, otherwise move + quip by badge tone', ()
   assert.deepEqual(buildNarration({ ...base, comment: 'A fork.' }, mara), { text: 'A fork.', source: 'pgn' })
   const auto = buildNarration(base, mara)
   assert.equal(auto.source, 'auto')
-  assert.ok(auto.text.startsWith('Move 12, Black: knight takes f3, check. '))
+  assert.ok(auto.text.startsWith('Okay, knight takes f3, check. '))
   assert.ok(auto.text.endsWith(mara.quips.quiet))
   const brilliant = buildNarration({ ...base, badge: { tone: 'brilliant' } }, mara)
   assert.ok(brilliant.text.endsWith(mara.quips.brilliant))
@@ -442,9 +442,9 @@ Run: `npm test` → all model/coach tests PASS. Run: `npm run build` → succeed
 - [ ] **Step 4: Browser smoke check (dev server)**
 
 Run `npm run dev`, open in Chrome at 1280×800, then check:
-1. Empty state shows; "Sample" loads Opera Game, 34 plies, `#game-meta` shows Morphy vs Duke Karl / Count Isouard · 1-0, start bubble shows game intro, board at start position.
+1. Empty state shows; "Sample" loads Opera Game, 33 plies, `#game-meta` shows Morphy vs Duke Karl / Count Isouard · 1-0, start bubble shows game intro, board at start position.
 2. Next → board shows 1.e4 with ochre `e4`/`e2` highlight, bubble "White takes the centre…", badge `!` Good, mood "Pleased". Next → 1...e5. At `2...d6` expect `?!` Inaccuracy; at `3...Bg4` `!?` Interesting; at `6...Nf6` `?` Mistake; at `9...b5` `??` Blunder; at `13.Rxd7` `!!` Brilliant; variation (`3...exd4` / `Nxd4`) never appears in move list.
-3. Step onto `4...Bxf3` (ply 8) → no badge, bubble reads "Move 4, Black: bishop takes f3. Keep following the thread." (default coach Mara) with note-kind "Quick note". Switch coach to Bruno: same ply, bubble re-renders with Bruno's accent/avatar and his quip "On we go." (bubble text equals `currentNarration().text`; never Mara's quip with Bruno's voice). Switch back to Mara.
+3. Step onto `4...Bxf3` (ply 8) → no badge, bubble reads "Okay, bishop takes f3. Keep following the thread." (default coach Mara) with note-kind "Quick note". Switch coach to Bruno: same ply, bubble re-renders with Bruno's accent/avatar and "Bishop takes f3. On we go." (bubble text equals `currentNarration().text`; never Mara's quip with Bruno's voice). Switch back to Mara.
 4. Click move 17.Rd8# in list → board final position, checkmate comment, End/Next disabled. Flip flips orientation. Press Home with a custom-FEN black-to-move PGN → status reads "Starting position — Black to move".
 5. Sound toggle/ARIA: initial `#sound-toggle` has accessible name "Coach audio" and `aria-pressed="true"`; clicking pauses autoplay, sets `aria-pressed="false"` and stops speaking; clicking again sets `"true"` and speaks the current line.
 6. Real audio (if machine has voices): manual Next speaks current line; Play from start auto-advances after `onend` and stops at 17.Rd8#; pressing Play at end restarts from 1.e4. With sound off, autoplay advances every ~1.8s (no note because muted, no rapid advance). Rapidly pressing Next during autoplay, or clicking a move, must not let a stale callback advance later or jump extra plies.
@@ -590,7 +590,7 @@ Include:
 
 Run `npm run build`. Copy `dist/` to a temporary folder `<tmp>/site/pgn-coach/` and serve `<tmp>/site` on `http://127.0.0.1:4179` with a throwaway Node static server (not committed). Open `http://127.0.0.1:4179/pgn-coach/` in Chrome, with the server logging request paths:
 - Listed requests all start with `/pgn-coach/`: `/pgn-coach/`, `/pgn-coach/assets/index-*.js`, `/pgn-coach/assets/index-*.css`, `/pgn-coach/assets/fraunces-*.woff2` (hashed), `/pgn-coach/cm-chessboard/pieces/standard.svg`, `/pgn-coach/cm-chessboard/extensions/markers/markers.svg`. No requests to `/assets/...`, `/cm-chessboard/...`, or external hosts. No 404s, including favicon (data URI).
-- Page renders 32 pieces; Sample loads, 34 plies, Next steps, flip works, paste error stays in dialog, mobile viewport (390px) has no horizontal scroll.
+- Page renders 32 pieces; Sample loads, 33 plies, Next steps, flip works, paste error stays in dialog, mobile viewport (390px) has no horizontal scroll.
 Also check `npm run preview` at root still works. Stop the temp server afterward.
 
 - [ ] **Step 4: Live deploy (only if a GitHub remote exists)**

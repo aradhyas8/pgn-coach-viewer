@@ -74,7 +74,7 @@ Why: existing open-source options are either heavy self-hosted apps that regener
 - Warm "review desk" direction from `docs/research/ui-direction.md`: paper `#F7F3EC`, white cards, spruce `#23483E`, wood-tone board (`#EAD9B8`/`#9C6B4F`), ochre last-move wash `#E9C46A` at 55%; flat colors, one shadow, Fraunces 600 headings + system UI stack.
 - Header: 56px inline-SVG avatar, coach name, title, NAG mood pill, "Coach audio" toggle, speaking indicator. Body: speech bubble (min-height 72px) with current move label + badge, narration text, note-kind ("Coach note" / "Quick note" / "Game intro"), Replay button.
 - On every ply change the bubble updates and the coach speaks automatically when `soundOn`. Autoplay advances after `onend` (250 ms pause); on mute or speech failure it waits the 1.8 s reading delay; watchdog 8 s.
-- Spoken text = cleaned PGN comment (`Coach note`). If a move has no comment, `buildNarration` makes `"Move N, Side: <speakable SAN>. <coach quip by badge tone>"` (`Quick note`). Bubble is never empty.
+- Spoken text = cleaned PGN comment as written (`Coach note`), so annotations carry the real coaching. If a move has no comment, `buildNarration` uses natural coach phrasing instead of notation-reader lines: Mara leads with `"Okay, "`, Ilya with `"Now, "`, Bruno starts directly (`"Bishop takes f3, check."`), followed by the coach's quip for the badge tone (`Quick note`). Never `"Move N, Side: ..."`. Bubble is never empty.
 - Three original personas: **Mara** (patient club coach, `#1F6B5A`, rate .95/pitch 1.0), **Bruno** (blunt blitz veteran, `#B45309`, 1.08/.85), **Ilya** (dry endgame professor, `#334155`, .88/.9). Avatars are inline SVG glyph faces; no image assets.
 - NAG badges: `$3` → `!!` Brilliant (`#0F766E`), `$1` → `!` Good (`#15803D`), `$5` → `!?` Interesting (`#B7791F`, darken if contrast <4.5:1), `$6` → `?!` Inaccuracy (`#C2410C`), `$2` → `?` Mistake (`#B45309`), `$4` → `??` Blunder (`#B91C1C`). Mood: Delighted / Pleased / "…interesting" / "Careful." / "Hmm." / "Ouch." / Following along.
 
@@ -101,7 +101,7 @@ Exports `COACHES`, `speakSan(san)`, `buildNarration(ply, coach)`, `resolveVoice(
 - `src/model.js` — PGN normalization/parsing, comments, NAG badges, FEN replay, error formatting.
 - `src/coaches.js` — presets, SAN-to-speech, fallback narration, voice resolution, speech wrapper.
 - `src/board.js` — cm-chessboard adapter (`createBoard`, `show`, `flip`).
-- `src/sample.js` — original annotated Opera Game sample (34 plies, all 6 badge tones, variation, uncommented moves).
+- `src/sample.js` - original annotated Opera Game sample (33 plies, all 6 badge tones, variation, uncommented moves).
 - `src/main.js` — state, loader/paste/drop, rendering, navigation, speech, autoplay, keyboard.
 - `src/styles.css` — tokens, layout, components, cm overrides, reduced motion.
 - `src/assets/fonts/` — Fraunces 600 latin woff2 + `OFL.txt`.

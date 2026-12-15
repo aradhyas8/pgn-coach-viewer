@@ -32,15 +32,23 @@ test('speakSan turns SAN into clean spoken words', () => {
   for (const [san, spoken] of Object.entries(cases)) assert.equal(speakSan(san), spoken)
 })
 
-test('buildNarration prefers PGN prose, otherwise move + quip by badge tone', () => {
+test('buildNarration speaks PGN prose as written, otherwise natural coach phrasing', () => {
   const mara = COACHES[0]
+  const bruno = COACHES[1]
   const base = { moveNumber: 12, color: 'b', san: 'Nxf3+', comment: null, badge: null }
   assert.deepEqual(buildNarration({ ...base, comment: 'A fork.' }, mara), { text: 'A fork.', source: 'pgn' })
+
   const auto = buildNarration(base, mara)
   assert.equal(auto.source, 'auto')
-  assert.ok(auto.text.startsWith('Move 12, Black: knight takes f3, check. '))
-  assert.ok(auto.text.endsWith(mara.quips.quiet))
+  assert.equal(auto.text, `Okay, knight takes f3, check. ${mara.quips.quiet}`)
+  assert.equal(auto.text.includes('Move 12'), false)
+  assert.equal(auto.text.includes('Black:'), false)
+
+  const blunt = buildNarration(base, bruno)
+  assert.equal(blunt.text, `Knight takes f3, check. ${bruno.quips.quiet}`)
+
   const brilliant = buildNarration({ ...base, badge: { tone: 'brilliant' } }, mara)
+  assert.ok(brilliant.text.startsWith('Okay, knight takes f3, check. '))
   assert.ok(brilliant.text.endsWith(mara.quips.brilliant))
 })
 
