@@ -65,7 +65,7 @@ Shortcuts are ignored in text fields (inputs, textareas, selects, contenteditabl
 
 Third-party components: chess.js (BSD-2-Clause), @mliebelt/pgn-parser (Apache-2.0), cm-chessboard (MIT), cburnett `standard.svg` pieces (CC BY-SA 3.0), Fraunces font (SIL OFL 1.1).
 
-Full notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (deployed copy at `./THIRD_PARTY_NOTICES.md`, linked from the app footer).
+Full notices: [public/THIRD_PARTY_NOTICES.md](public/THIRD_PARTY_NOTICES.md) (copied to `dist/` and served at `./THIRD_PARTY_NOTICES.md`, linked from the app footer).
 
 ## Project structure
 
