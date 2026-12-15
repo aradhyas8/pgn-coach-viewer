@@ -125,6 +125,16 @@ Exports `COACHES`, `speakSan(san)`, `buildNarration(ply, coach)`, `resolveVoice(
 - **Personal narration:** each ply shows a "Your move" / "Opponent move" pill; unannotated fallback narration uses `you played…` vs `your opponent played…` according to the resolved seat. Annotated PGN comments remain verbatim (no AI rewriting).
 - **Files:** `src/identity.js` (`normalizeUsername`, `resolveIdentity`), `tests/identity.test.js`; dialog markup/styles in `index.html`, `src/main.js`, `src/styles.css`; `resolveVoice`/`speak`/`buildNarration` in `src/coaches.js` accept preferred voice and `{ userSide }`.
 
+## Post-v1 review tools (no-AI, no audio changes)
+
+- **Model:** each ply gains `fenBefore` (FEN before the move) and `variations` (first-level PGN variations rebuilt from the branch FEN with SAN, comments, badges; nested variations ignored). `isKeyMoment(ply)` = annotator badge tone in `blunder | mistake | inaccuracy | brilliant`. `tests/model.test.js` covers both.
+- **Review queue + filters:** `All` / `Key` (key moments) / `My moves` tabs in the moves card; `state.queue` drives move-list rendering, previous/next, first/last, End, Play autoplay, and counts on tabs. Empty filters show a clear message and disable transport.
+- **Challenge mode:** `#challenge-toggle` (persisted). Navigating/autoplaying onto an ungraded key moment pauses and shows `ply.fenBefore` with the move label, badge, comment and blurred move list hidden; prompt asks the user to predict. `Reveal move` / Next / Play reveals via `fenAfter`; self-grade **Got it / Missed it** stored in `state.grades` for the session and shown as "Predictions spotted: X of Y" in the summary. Revealing speaks the line like a normal step; entering the prompt never speaks or leaks the answer.
+- **Annotated alternatives:** coach-card panel lists variation chips at the current mainline ply (`3… exd4`). Clicking enters variation mode (board/speech/status show `Alt …`; Back to main line returns). Prev/Next step the variation; Play disabled; autoplay pauses; mainline move buttons exit variation. Nested variations are not played.
+- **Game summary:** counts annotator marks (`?? ? ?! !!`) for the resolved user side vs opponent; disclaimer "Based on PGN annotator marks — not engine analysis." Updates on load and identity switch.
+- **Blunder journal (`src/journal.js`, localStorage `pgnCoach.journal.v1`):** `Save to journal` / `Edit journal entry` per mainline ply opens a dialog with error tag, better idea and rule; entry stores FEN before, annotator note, move, side. Journal manager lists due entries (spaced 1/3/7/14/30 days; Got it advances stage, Missed it resets to +1 day) and all entries with Delete, plus Markdown export (`chess-blunder-journal.md`). `tests/journal.test.js` covers scheduling/export.
+- **Preferences:** `pgnCoach.settings.v1` now also persists `challenge` and `soundOn`; muting survives reloads. Defaults remain challenge off, sound on for new users.
+
 ## What is left to the builder
 
 Exact parser AST/cm-chessboard APIs are pinned in `docs/research/tech-spike.md`; visual tokens/personas/layout in `docs/research/ui-direction.md`; step-by-step tasks in `docs/superpowers/plans/2026-12-15-pgn-coach-viewer.md`.

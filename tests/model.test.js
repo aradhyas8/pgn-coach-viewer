@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Chess } from 'chess.js'
-import { buildGames, formatPgnError } from '../src/model.js'
+import { buildGames, formatPgnError, isKeyMoment } from '../src/model.js'
 
 const ANNOTATED = `[Event "Test"]
 [White "Alice"]
@@ -37,6 +37,30 @@ test('builds mainline plies with comments, badges and FENs', () => {
   assert.equal(game.plies[1].fen, expected.fen())
   assert.equal(game.plies[1].moveNumber, 1)
   assert.equal(game.plies[2].moveNumber, 2)
+})
+
+test('records fenBefore and builds playable mainline-attached variations', () => {
+  const [game] = buildGames(ANNOTATED)
+  assert.equal(game.plies[0].fenBefore, game.startFen)
+  assert.equal(game.plies[1].fenBefore, game.plies[0].fen)
+  const variations = game.plies[2].variations // attached to 2. Nf3: (2. f4?! ... exf4 $4)
+  assert.equal(variations.length, 1)
+  const [line] = variations
+  assert.equal(line.label, '2. f4')
+  assert.equal(line.startFen, game.plies[2].fenBefore)
+  assert.deepEqual(line.plies.map((p) => p.san), ['f4', 'exf4'])
+  assert.equal(line.plies[0].comment, "King's Gambit.")
+  assert.equal(line.plies[0].badge.symbol, '?!')
+  assert.equal(line.plies[1].badge.symbol, '??')
+  assert.equal(line.plies[1].fenBefore, line.plies[0].fen)
+  assert.deepEqual(line.plies[0].variations, [])
+  assert.equal(game.plies[0].variations.length, 0)
+})
+
+test('isKeyMoment flags annotator key-moment marks', () => {
+  const [game] = buildGames('1. e4 $1 e5 $5 2. Nf3 $2 Nc6 $6 3. Bb5 $4 a6 $3 4. Ba4')
+  const flags = Object.fromEntries(game.plies.map((p) => [p.san, isKeyMoment(p)]))
+  assert.deepEqual(flags, { e4: false, e5: false, Nf3: true, Nc6: true, Bb5: true, a6: true, Ba4: false })
 })
 
 test('diagnostics-only comments become null', () => {

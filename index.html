@@ -157,13 +157,31 @@
               <span id="move-badge" class="badge" hidden></span>
             </div>
             <p id="speech-bubble" class="speech-bubble">Load a PGN and I'll walk you through every move.</p>
-            <div class="bubble-foot">
+            <div id="bubble-foot" class="bubble-foot">
               <span id="voice-note" class="voice-note" hidden>Voice unavailable — reading pace</span>
+              <button id="journal-save-btn" class="btn btn-ghost btn-sm journal-save-btn" type="button" title="Bookmark this position for spaced review" hidden>Save to journal</button>
               <button id="replay-btn" class="btn btn-ghost btn-sm replay-btn" type="button" aria-label="Replay coach note" title="Replay coach note (S)">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5" /></svg>
                 <span>Replay</span>
               </button>
             </div>
+            <div id="prediction-actions" class="prediction-actions" hidden>
+              <button id="reveal-btn" class="btn btn-primary btn-sm" type="button" title="Reveal this move (→ or Space)">Reveal move</button>
+            </div>
+            <div id="grade-actions" class="grade-actions" hidden>
+              <span class="grade-label">Did you see it?</span>
+              <button id="grade-got" class="btn btn-ghost btn-sm grade-btn" type="button">Got it</button>
+              <button id="grade-missed" class="btn btn-ghost btn-sm grade-btn" type="button">Missed it</button>
+              <span id="grade-result" class="grade-result" hidden></span>
+            </div>
+          </div>
+
+          <div id="variation-panel" class="variation-panel" hidden>
+            <div class="variation-head">
+              <span class="variation-label">Annotated alternatives</span>
+              <button id="variation-back" class="btn btn-ghost btn-sm variation-back" type="button" hidden>Back to main line</button>
+            </div>
+            <div id="variation-chips" class="variation-chips"></div>
           </div>
         </section>
 
@@ -172,14 +190,36 @@
             <h2 class="card-title">Moves</h2>
             <span class="moves-hint">← → to step</span>
           </div>
+          <div class="review-bar">
+            <div class="review-tabs" role="group" aria-label="Move filter">
+              <button class="review-tab is-active" type="button" data-filter="all" aria-pressed="true">All <span id="count-all" class="tab-count">0</span></button>
+              <button class="review-tab" type="button" data-filter="key" aria-pressed="false">Key <span id="count-key" class="tab-count">0</span></button>
+              <button class="review-tab" type="button" data-filter="mine" aria-pressed="false">My moves <span id="count-mine" class="tab-count">0</span></button>
+            </div>
+            <button id="challenge-toggle" class="challenge-toggle" type="button" aria-pressed="false" title="Pause before key moments and ask you to predict the move">Challenge me</button>
+          </div>
           <div id="moves" class="moves" role="list"></div>
           <p id="moves-empty" class="moves-empty">No moves yet. Load a PGN to see the score sheet.</p>
+
+          <div id="game-summary" class="game-summary" hidden>
+            <div class="summary-head">
+              <h3 class="summary-title">Review summary</h3>
+              <span id="summary-side" class="summary-side">You: White</span>
+            </div>
+            <p id="summary-matchup" class="summary-matchup"></p>
+            <div id="summary-table" class="summary-table" role="table" aria-label="Annotator marks by player"></div>
+            <div id="summary-predict" class="summary-predict" hidden></div>
+            <p class="summary-note">Based on PGN annotator marks — not engine analysis.</p>
+            <div class="summary-actions">
+              <button id="journal-open-btn" class="btn btn-ghost btn-sm" type="button">Blunder journal <span id="journal-due-badge" class="due-badge" hidden>0 due</span></button>
+            </div>
+          </div>
         </section>
       </aside>
     </main>
 
     <footer class="site-footer">
-      <p>Runs in your browser · PGNs never leave your device · Mainline review</p>
+      <p>Runs in your browser · PGNs never leave your device · Annotator-powered review</p>
       <p><a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Credits &amp; licenses</a></p>
     </footer>
 
@@ -237,6 +277,47 @@
 
         <div class="dialog-actions">
           <button id="settings-done" class="btn btn-primary" type="button">Done</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="journal-entry-dialog" class="pgn-dialog" aria-labelledby="journal-entry-title">
+      <div class="dialog-card">
+        <h2 id="journal-entry-title" class="dialog-title">Save to blunder journal</h2>
+        <p id="journal-entry-context" class="dialog-hint"></p>
+        <fieldset class="settings-group">
+          <legend class="settings-label">What went wrong?</legend>
+          <label class="sr-only" for="journal-tag">Error tag</label>
+          <select id="journal-tag" class="voice-select journal-select"></select>
+          <label class="field-label journal-field" for="journal-better">Better idea / what I missed</label>
+          <textarea id="journal-better" class="pgn-textarea journal-textarea" rows="3" placeholder="e.g. 9...Qd7, break the pin and develop first"></textarea>
+          <label class="field-label journal-field" for="journal-rule">Rule to remember</label>
+          <input id="journal-rule" class="text-input" type="text" placeholder="e.g. Check forcing replies before pushing pawns" />
+        </fieldset>
+        <div class="dialog-actions">
+          <button id="journal-entry-cancel" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="journal-entry-save" class="btn btn-primary" type="button">Save entry</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="journal-dialog" class="pgn-dialog" aria-labelledby="journal-title">
+      <div class="dialog-card journal-dialog-card">
+        <div class="journal-head">
+          <h2 id="journal-title" class="dialog-title">Blunder journal</h2>
+          <button id="journal-export-btn" class="btn btn-ghost btn-sm" type="button">Export Markdown</button>
+        </div>
+        <p class="dialog-hint">Due entries return at 1, 3, 7, 14 and 30 days. Saved only in this browser.</p>
+        <div class="journal-section">
+          <h3 class="settings-label" id="journal-due-title">Due now</h3>
+          <div id="journal-due-list" class="journal-list"></div>
+        </div>
+        <div class="journal-section">
+          <h3 class="settings-label">All entries</h3>
+          <div id="journal-all-list" class="journal-list"></div>
+        </div>
+        <div class="dialog-actions">
+          <button id="journal-close" class="btn btn-primary" type="button">Done</button>
         </div>
       </div>
     </dialog>

@@ -11,6 +11,11 @@ export const NAG_BADGES = {
 }
 
 const BADGE_PRIORITY = ['$4', '$2', '$6', '$5', '$3', '$1']
+const KEY_MOMENT_TONES = new Set(['blunder', 'mistake', 'inaccuracy', 'brilliant'])
+
+export function isKeyMoment(ply) {
+  return Boolean(ply?.badge && KEY_MOMENT_TONES.has(ply.badge.tone))
+}
 
 // Parser rejects the common `{comment} $n` order; move NAGs in front of comments.
 // An intro comment before move 1 has no move to attach a NAG to, so orphan NAGs there are dropped.
@@ -47,6 +52,42 @@ function pickBadge(nags) {
   return code ? { code, ...NAG_BADGES[code] } : null
 }
 
+function buildVariationLine(variationMoves, branchFen) {
+  const chess = new Chess(branchFen)
+  const plies = []
+  for (const move of Array.isArray(variationMoves) ? variationMoves : []) {
+    const raw = move?.notation?.notation
+    const fenBefore = chess.fen()
+    const [, , , , , fullmoveRaw = '1'] = fenBefore.split(' ')
+    let played
+    try {
+      played = chess.move(raw === 'Z0' ? '--' : raw)
+    } catch {
+      break
+    }
+    plies.push({
+      ply: plies.length + 1,
+      moveNumber: Number.parseInt(fullmoveRaw, 10) || 1,
+      color: played.color,
+      san: played.san,
+      from: played.from,
+      to: played.to,
+      fenBefore,
+      fen: chess.fen(),
+      comment: cleanComment(move.commentAfter ?? move.commentMove),
+      badge: pickBadge(move.nag),
+      variations: [],
+    })
+  }
+  if (plies.length === 0) return null
+  const first = plies[0]
+  return {
+    label: `${first.moveNumber}${first.color === 'w' ? '.' : '…'} ${first.san}`,
+    startFen: branchFen,
+    plies,
+  }
+}
+
 function buildGame(parsed, index) {
   const headers = normalizeTags(parsed.tags)
   const rawFen = headers.FEN?.trim()
@@ -67,6 +108,7 @@ function buildGame(parsed, index) {
 
   for (const move of moves) {
     const raw = move?.notation?.notation
+    const fenBefore = chess.fen()
     let played
     try {
       played = chess.move(raw === 'Z0' ? '--' : raw)
@@ -76,6 +118,11 @@ function buildGame(parsed, index) {
     }
     const comment = cleanComment(move.commentAfter ?? move.commentMove)
     const plyIndex = plies.length
+    const variations = []
+    for (const variationMoves of Array.isArray(move.variations) ? move.variations : []) {
+      const line = buildVariationLine(variationMoves, fenBefore)
+      if (line) variations.push(line)
+    }
     plies.push({
       ply: plyIndex + 1,
       moveNumber: startFullmove + Math.floor((plyIndex + startTurnOffset) / 2),
@@ -83,9 +130,11 @@ function buildGame(parsed, index) {
       san: played.san,
       from: played.from,
       to: played.to,
+      fenBefore,
       fen: chess.fen(),
       comment,
       badge: pickBadge(move.nag),
+      variations,
     })
   }
 
@@ -95,7 +144,7 @@ function buildGame(parsed, index) {
     startFen,
     gameComment: cleanComment(parsed.gameComment?.comment),
     plies,
-    hasVariations: moves.some((move) => Array.isArray(move.variations) && move.variations.length > 0),
+    hasVariations: plies.some((ply) => ply.variations.length > 0),
     errors,
   }
 }

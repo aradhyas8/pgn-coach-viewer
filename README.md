@@ -33,10 +33,15 @@ Don't open `dist/index.html` via `file://` — ES modules and board sprite loadi
 - Comments are spoken as written, so good annotations give real coaching. Moves without a comment get natural coach phrasing instead of notation-reader lines ("Okay, you played bishop takes f3. Keep following the thread." / "Okay, your opponent played knight to f3. Hmm."), shown as a "Quick note".
 - **Your seat:** click **You: White** in the header to choose White, Black, or **Auto (username)**. Auto matches the username (case-insensitive, leading `@` ignored) against the PGN `White`/`Black` headers. An empty or unmatched username falls back to White and explains why in settings.
 - **Personal coaching:** each move gets a "Your move" / "Opponent move" pill, and unannotated moves are spoken as "you played…" or "your opponent played…" based on your seat. Annotated PGN comments are still read verbatim. Side, username and voice choice are saved only in this browser's local storage.
-- Mainline only; variations are ignored. Multi-game PGNs load the first game (with a notice).
+- Mainline score sheet; annotated first-level variations are playable from the alternatives chips. Multi-game PGNs load the first playable game (with a notice).
 - Custom start positions via `[SetUp "1"]` / `[FEN "..."]` are supported, including Black to move.
 - Valid NAG-after-comment order (`{ comment } $n`) is normalized before parsing.
 - A malformed PGN shows a readable error and leaves the current game untouched. An illegal move mid-game loads the moves before it and shows a warning banner.
+- **Review filters:** `All`, `Key` (moves marked `??`, `?`, `?!`, `!!`) and `My moves`. Stepping and autoplay follow the active filter.
+- **Challenge me:** pause before each ungraded key moment on the position before the move, ask what you'd play, then **Reveal move** and self-grade **Got it / Missed it**. Move list is blurred until reveal.
+- **Annotated alternatives:** when the PGN includes variations at the current move, chips like `3… exd4` let you step through them and return with **Back to main line**. Nested variations inside alternatives are ignored.
+- **Review summary:** your side vs opponent counts for annotator marks, plus prediction self-grades; based on PGN marks, never invented accuracy or engine ratings.
+- **Blunder journal:** **Save to journal** on any move stores FEN-before, annotator note, error tag, better idea and a rule in `localStorage`. Review due entries at 1/3/7/14/30 days, mark Got it/Missed it, delete entries, or export Markdown.
 
 ### Keyboard shortcuts
 
@@ -61,7 +66,7 @@ Shortcuts are ignored in text fields (inputs, textareas, selects, contenteditabl
 ## Limits (v1)
 
 - No engine, evaluation, or LLM commentary — the PGN's own annotations are the script.
-- No variation browsing UI, arrows or annotations.
+- No nested-variation editor, arrows or annotations; only first-level PGN variations play.
 - No cloud/high-quality TTS, accounts, database or offline install.
 
 ## Credits and licenses
@@ -73,8 +78,8 @@ Full notices: [public/THIRD_PARTY_NOTICES.md](public/THIRD_PARTY_NOTICES.md) (co
 ## Project structure
 
 - `index.html` — page shell and inline SVG assets.
-- `src/` — `model.js` (PGN → plies, comments, badges), `coaches.js` (presets, narration, speech), `identity.js` (side/username matching), `board.js` (chessboard adapter), `sample.js` (sample game), `main.js` (UI wiring), `styles.css`.
-- `tests/` — Node tests for model, coaches and identity.
+- `src/` — `model.js` (PGN → plies, `fenBefore`, variations, comments, badges, key moments), `coaches.js` (presets, narration, speech), `identity.js` (side/username matching), `journal.js` (blunder-journal scheduling + Markdown), `board.js` (chessboard adapter), `sample.js` (sample game), `main.js` (UI wiring), `styles.css`.
+- `tests/` — Node tests for model, coaches, identity and journal.
 - `public/` — board sprites and `THIRD_PARTY_NOTICES.md`, copied verbatim into `dist/`.
 - `.github/workflows/deploy.yml` — GitHub Pages build and deploy.
 
